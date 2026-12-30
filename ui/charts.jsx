@@ -1,6 +1,6 @@
 // Charts drawn by hand in SVG. One axis each, values readable without colour, table text for screen readers.
 import React, { useLayoutEffect, useRef, useState } from 'react'
-import { cx, monthName, money, num, short, t } from './core.jsx'
+import { cx, lang, monthName, money, num, short, t } from './core.jsx'
 
 export function useWidth() {
   const ref = useRef(), [w, set] = useState(0)
@@ -29,7 +29,7 @@ const nice = m => { const p = 10 ** Math.floor(Math.log10(m || 1)); return [1, 2
 /** Money won per month, then what open deals should bring, weighted by chance. */
 export function Months({ data, now }) {
   const [ref, w] = useWidth(), [on, set] = useState(null)
-  const H = 190, L = 52, B = 24, top = nice(Math.max(...data.map(d => d.won + d.weighted), 1) / 4) * 4
+  const H = 190, L = lang() === "en" ? 52 : 72, B = 24, top = nice(Math.max(...data.map(d => d.won + d.weighted), 1) / 4) * 4
   const step = (w - L) / data.length, bw = Math.min(24, step * .62), y = v => (H - B) * (1 - v / top) + 4
   const bar = (x, a, b, round) => { const r = round ? Math.min(4, (b - a) / 2) : 0; return `M${x} ${b}V${a + r}Q${x} ${a} ${x + r} ${a}H${x + bw - r}Q${x + bw} ${a} ${x + bw} ${a + r}V${b}Z` }
   return <div className="plot" ref={ref}>

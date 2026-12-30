@@ -14,8 +14,9 @@ export const lang = () => LANG
 const loc = () => (LANG === 'en' ? BASE : { hi: 'hi-IN', mr: 'mr-IN', gu: 'gu-IN', pa: 'pa-IN', bn: 'bn-IN', ta: 'ta-IN', te: 'te-IN', kn: 'kn-IN', ml: 'ml-IN', zh: 'zh-CN', pt: 'pt-BR' }[LANG] || LANG) + '-u-nu-latn'
 
 /* ---------- numbers and dates ---------- */
-export const num = (n, o) => new Intl.NumberFormat(loc(), o).format(+n || 0)
-export const money = n => new Intl.NumberFormat(loc(), { style: 'currency', currency: CUR, maximumFractionDigits: (+n || 0) % 1 ? 2 : 0 }).format(+n || 0)
+const figs = () => /-IN-/.test(loc()) ? 'en-IN' : loc() // some Indian locales group by thousands; people here read lakh and crore
+export const num = (n, o) => new Intl.NumberFormat(figs(), o).format(+n || 0)
+export const money = n => new Intl.NumberFormat(figs(), { style: 'currency', currency: CUR, maximumFractionDigits: (+n || 0) % 1 ? 2 : 0 }).format(+n || 0)
 export const short = n => new Intl.NumberFormat(loc(), { style: 'currency', currency: CUR, notation: 'compact', maximumFractionDigits: 1 }).format(+n || 0)
 export const curSign = () => (0).toLocaleString(loc(), { style: 'currency', currency: CUR, maximumFractionDigits: 0 }).replace(/[\d\s.,]/g, '')
 export const at = s => s ? new Date(s.length === 10 ? s + 'T00:00' : s.replace(' ', 'T') + 'Z') : null

@@ -15,8 +15,19 @@ for d in ('app', 'ui', 'public'):
             s = open(os.path.join(root, f), encoding='utf-8').read()
             for m in re.finditer(r'(?<![\w$])(?:t|L)\(\s*' + S, s):
                 found[(m[1] if m[1] is not None else m[2]).replace("\\'", "'").replace('\\"', '"')] = 1
-            for m in re.finditer(r"t\([^()?]*(?:\([^()]*\))?[^()?]*\?[^()]*\)", s):  # t(a ? 'x' : 'y')
-                for x in re.finditer(r"[?:]\s*" + S, m[0]): found[x[1] if x[1] is not None else x[2]] = 1
+            for m in re.finditer(r'(?<![\w$])t\(', s):  # t(a ? 'x' : b || 'y'): the first argument up to its comma
+                deep, quote, j = 1, '', m.end()
+                while deep and j < len(s):
+                    c = s[j]
+                    if quote:
+                        if c == '\\': j += 1
+                        elif c == quote: quote = ''
+                    elif c in '\'"`': quote = c
+                    elif c in '([{': deep += 1
+                    elif c in ')]}': deep -= 1
+                    elif c == ',' and deep == 1: break
+                    j += 1
+                for x in re.finditer(r"(?:[?:]|\|\|)\s*" + S, s[m.end():j]): found[(x[1] if x[1] is not None else x[2]).replace("\\'", "'")] = 1
 found = {k: k for k in sorted(found) if k.strip() and re.search('[A-Za-z]', k)}
 json.dump(found, open('lang/en.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
 bad = 0
