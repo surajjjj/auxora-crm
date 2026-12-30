@@ -2,9 +2,9 @@
 /* Daily encrypted backup of the database and the uploaded files, and bringing it back. */
 declare(strict_types=1);
 
-function tables(): array
+function tables(int $upto = PHP_INT_MAX): array
 {
-    preg_match_all('/CREATE TABLE (\w+)/', implode("\n", array_merge(...array_values(schema_steps()))), $m);
+    preg_match_all('/CREATE TABLE (\w+)/', implode("\n", array_merge(...array_values(array_filter(schema_steps(), fn($n) => $n <= $upto, ARRAY_FILTER_USE_KEY)))), $m);
     return array_values(array_diff($m[1], ['sessions', 'codes', 'attempts']));
 }
 /** One line per record, sealed in pieces with a key made from storage/app.key. */
@@ -23,7 +23,7 @@ function backup_run(int $keep = 14): string
     $push(js(['made' => now(), 'version' => VERSION, 'schema' => val("SELECT v FROM meta WHERE k='schema'")]));
     // One moment in time for the whole database.
     db()->beginTransaction();
-    foreach (tables() as $t) {
+    foreach (tables((int) val("SELECT v FROM meta WHERE k='schema'")) as $t) {
         for ($last = 0; $chunk = rows("SELECT * FROM $t WHERE id>? ORDER BY id LIMIT 500", [$last]); $last = end($chunk)['id']) $push(js(['t' => $t, 'rows' => $chunk]));
     }
     db()->commit();
@@ -51,12 +51,12 @@ function backup_restore(string $file, ?string $key = null): array
     $n = ['rows' => 0, 'files' => 0];
     $done = false;
     db()->beginTransaction();
-    q('DELETE FROM plans'); // the first plan of an empty database; the backup brings its own
     while (($l = fread($in, 4)) !== false && strlen($l) === 4) {
         $r = sodium_crypto_secretstream_xchacha20poly1305_pull($st, (string) stream_get_contents($in, unpack('N', $l)[1]));
         if ($r === false) throw new RuntimeException('The backup is damaged, or the key (storage/app.key) is another one.');
         if ($r[1] === SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_TAG_FINAL) { $done = true; break; }
         $d = unjs($r[0]);
+        if (($d['t'] ?? '') === 'plans' && empty($own)) $own = q('DELETE FROM plans'); // the backup brings its own instead of the first one
         if (isset($d['t']) && in_array($d['t'], tables(), true)) foreach ($d['rows'] as $x) { ins($d['t'], $x); $n['rows']++; }
         if (isset($d['f']) && preg_match('~^files/\d+/\d+/[a-f0-9]+$~', $d['f'])) {
             $p = STORE . '/' . $d['f'];

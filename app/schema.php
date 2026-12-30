@@ -95,6 +95,13 @@ function migrate(PDO $pdo): void
         $pdo->exec('CREATE TABLE meta (k VARCHAR(40) PRIMARY KEY, v VARCHAR(190))');
         $pdo->exec("INSERT INTO meta (k, v) VALUES ('schema', '0')");
     }
+    if ($have >= max(array_keys(schema_steps()))) return;
+    // One at a time, and never without a fresh backup when there is data.
+    $lock = fopen(STORE . '/upgrade.lock', 'c');
+    flock($lock, LOCK_EX);
+    $have = (int) $pdo->query("SELECT v FROM meta WHERE k='schema'")->fetchColumn();
+    if ($have >= max(array_keys(schema_steps()))) return;
+    if ($have > 0 && !cfg('demo')) backup_run((int) cfg('backup_keep', 14));
     $my = is_mysql();
     $map = $my
         ? ['{id}' => 'INT AUTO_INCREMENT PRIMARY KEY', '{dt}' => 'DATETIME', '{json}' => 'JSON', '{text}' => 'MEDIUMTEXT', '{bool}' => 'TINYINT NOT NULL DEFAULT 1', '{bool0}' => 'TINYINT NOT NULL DEFAULT 0']
