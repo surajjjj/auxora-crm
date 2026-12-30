@@ -70,6 +70,11 @@ function schema_steps(): array
         'CREATE UNIQUE INDEX targets_u ON targets (org_id, user_id, month)',
         'CREATE TABLE mails (id {id}, org_id INT NOT NULL, kind VARCHAR(30), ref VARCHAR(60), at {dt} NOT NULL)',
         'CREATE INDEX mails_r ON mails (org_id, kind, ref)',
+    ], 2 => [
+        'CREATE TABLE done_calls (id {id}, user_id INT NOT NULL, rid VARCHAR(64) NOT NULL, name VARCHAR(40) NOT NULL, answer {text}, at {dt} NOT NULL)',
+        'CREATE UNIQUE INDEX done_calls_u ON done_calls (user_id, rid, name)', 'CREATE INDEX done_calls_t ON done_calls (at)',
+        'CREATE INDEX leads_t ON leads (org_id, updated_at, id)', 'CREATE INDEX contacts_t ON contacts (org_id, updated_at, id)', 'CREATE INDEX companies_t ON companies (org_id, updated_at, id)',
+        'CREATE INDEX deals_t ON deals (org_id, updated_at, id)', 'CREATE INDEX activities_t ON activities (org_id, updated_at, id)',
     ]];
 }
 

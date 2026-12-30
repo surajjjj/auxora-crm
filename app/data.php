@@ -562,3 +562,69 @@ function c_view_delete(array $in): array
     drop('saved_views', (int) $v['id']);
     return [];
 }
+
+/* ---------- phone app: safe repeats and changes since the last visit ---------- */
+
+const ONCE_API = ['save', 'note_save', 'activity_done', 'deal_move', 'delete', 'restore', 'bulk', 'lead_convert', 'file_add'];
+
+/** A write sent twice with the same X-Request-Id runs once; the second call gets the first answer. Only finished writes are remembered, for 30 days. */
+function once(string $name, string $rid, callable $run): array
+{
+    $me = (int) $GLOBALS['ME']['id'];
+    $was = fn() => ($a = val('SELECT answer FROM done_calls WHERE user_id=? AND rid=? AND name=?', [$me, $rid, $name])) ? unjs($a) + ['again' => 1] : null;
+    if ($r = $was()) return $r;
+    try {
+        return tx(function () use ($name, $rid, $run, $me) {
+            $id = ins('done_calls', ['user_id' => $me, 'rid' => $rid, 'name' => $name, 'at' => now()]); // a second copy of the call waits here
+            $r = $run();
+            if (isset($r['dup'])) q('DELETE FROM done_calls WHERE id=?', [$id]); // nothing was saved: the person has to decide first
+            else upd('done_calls', ['answer' => js($r)], 'id=?', [$id]);
+            return $r;
+        });
+    } catch (PDOException $e) {
+        if (str_starts_with((string) $e->getCode(), '23') && ($r = $was())) return $r;
+        throw $e;
+    }
+}
+
+/** Everything that changed since the cursor, in pages. Rows look like those of `list`; `gone` = deleted or no longer visible. */
+function c_changes(array $in): array
+{
+    $mods = array_values(array_filter(['companies', 'contacts', 'leads', 'deals', 'activities'], fn($m) => can($m)));
+    $sig = substr(hash('sha256', js([perms(), $GLOBALS['ME']['id'], array_map(fn($m) => scope($m) === 'team' ? team_ids() : 0, $mods), $mods])), 0, 16);
+    $c = unjs((string) base64_decode(strtr((string) ($in['since'] ?? ''), '-_', '+/'), true) ?: null);
+    $reset = $c && ($c['s'] ?? '') !== $sig;
+    if (!$c || $reset) $c = ['s' => $sig, 't' => now(), 'p' => []]; // t: when the first full read began
+    $per = max(1, min(500, (int) ($in['per'] ?? 200)));
+    $left = $per;
+    $rows = $gone = [];
+    $more = false;
+    foreach ($mods as $m) {
+        $rows[$m] = $gone[$m] = [];
+        [$u, $i] = [(string) ($c['p'][$m][0] ?? ''), (int) ($c['p'][$m][1] ?? 0)];
+        if ($left < 1) { $more = true; continue; }
+        [$w, $p] = wall($m, 'r');
+        $see = "(r.deleted_at IS NULL AND $w)";
+        // During the first full read, records the phone never had are left out instead of being listed as gone.
+        $first = $c['t'] !== '';
+        $list = rows("SELECT r.*, CASE WHEN $see THEN 1 ELSE 0 END seen FROM $m r WHERE r.org_id=?" . ($u !== '' ? ' AND (r.updated_at>? OR (r.updated_at=? AND r.id>?))' : '')
+            . ($first ? " AND ($see OR r.updated_at>=?)" : '') . " ORDER BY r.updated_at, r.id LIMIT $left", [...$p, org_id(), ...($u !== '' ? [$u, $u, $i] : []), ...($first ? [...$p, $c['t']] : [])]);
+        $full = count($list) === $left;
+        $left -= count($list);
+        if ($list) $c['p'][$m] = [end($list)['updated_at'], (int) end($list)['id']];
+        if ($full) $more = true;
+        elseif (($c['p'][$m][0] ?? '') > ($back = now(-60))) $c['p'][$m] = [$back, 0]; // the last minute is read again, for writes that were still under way
+        $ok = [];
+        foreach ($list as $r) {
+            if (!$r['seen']) { $gone[$m][] = (int) $r['id']; continue; }
+            unset($r['seen']);
+            $ok[] = $r;
+        }
+        $ok = with_names($m, $ok);
+        if ($m === 'deals' && $ok) $ok = with_risk($ok);
+        if (in_array($m, ['leads', 'contacts', 'companies'], true) && $ok) $ok = with_next($m, $ok);
+        $rows[$m] = $ok;
+    }
+    if (!$more) $c['t'] = '';
+    return ['rows' => $rows, 'gone' => $gone, 'cursor' => rtrim(strtr(base64_encode(js($c)), '+/', '-_'), '='), 'more' => $more, 'reset' => $reset ? 1 : 0];
+}

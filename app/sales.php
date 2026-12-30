@@ -184,7 +184,7 @@ function c_deal_move(array $in): array
     tx(function () use ($d, $s, $set) {
         put('deals', (int) $d['id'], $set);
         add('deal_moves', ['deal_id' => $d['id'], 'from_id' => $d['stage_id'], 'to_id' => $s['id'], 'user_id' => $GLOBALS['ME']['id'], 'value' => $set['value'] ?? $d['value'], 'at' => now()]);
-        if ($s['kind'] === 'won' && $d['company_id']) upd('companies', ['kind' => 'customer'], "id=? AND org_id=? AND (kind='prospect' OR kind IS NULL)", [$d['company_id'], org_id()]);
+        if ($s['kind'] === 'won' && $d['company_id']) upd('companies', ['kind' => 'customer', 'updated_at' => now()], "id=? AND org_id=? AND (kind='prospect' OR kind IS NULL)", [$d['company_id'], org_id()]);
         audit($s['kind'] === 'open' ? 'move' : $s['kind'], 'deals', (int) $d['id'], $d['name'], ['stage' => [val('SELECT name FROM stages WHERE id=? AND org_id=?', [$d['stage_id'], org_id()]), $s['name']]]);
     });
     if ($s['kind'] === 'won' && $d['owner_id']) notify((int) $d['owner_id'], L('Deal won: {what}'), ['what' => $d['name']], "deals/{$d['id']}");
@@ -219,7 +219,7 @@ function c_activity_done(array $in): array
         $out = mb_substr(trim((string) ($in['outcome'] ?? '')), 0, 20000);
         put('activities', (int) $a['id'], ['status' => 'done', 'done_at' => now(), 'outcome' => $out ?: null, 'updated_at' => now(), 'rev' => $a['rev'] + 1]);
         audit('done', 'activities', (int) $a['id'], $a['subject']);
-        if ($a['module'] === 'leads') upd('leads', ['status' => 'working'], "id=? AND org_id=? AND status='new'", [$a['record_id'], org_id()]);
+        if ($a['module'] === 'leads') upd('leads', ['status' => 'working', 'updated_at' => now()], "id=? AND org_id=? AND status='new'", [$a['record_id'], org_id()]);
         $next = null;
         if ($a['recur'] && $a['due_at']) {
             $step = ['daily' => '+1 day', 'weekly' => '+1 week', 'monthly' => '+1 month'][$a['recur']];

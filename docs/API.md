@@ -64,6 +64,14 @@ Rows carry `names:{company_id:"…"}` for ids, `next` (next open activity), and 
 
 Filter: `{f:"status", op:"is", v:["new","working"]}`. `op`: `is not has more less from to empty filled when`. With `when`, `v` is one of `overdue today tomorrow next7 last7 last30 month lastmonth nextmonth`. For the owner field `v:"me"` works.
 
+## Phone app: repeats and changes
+- **`X-Request-Id: <uuid>`** on `save`, `note_save`, `activity_done`, `deal_move`, `delete`, `restore`, `bulk`, `lead_convert`, `file_add` (16 to 64 letters, digits, `-`). The same key from the same person for the same call runs once: a repeat gets the first answer plus `again: 1`, for 30 days, also when both copies arrive together. Errors (4xx, 5xx) and `dup` answers are not remembered, so the same key may be sent again, with `force:1` too.
+- **`changes {since?, per? (≤500, default 200)}`** → `{rows:{companies,contacts,leads,deals,activities}, gone:{module:[ids]}, cursor, more, reset}`. Rows look like those of `list`. Modules the person may not see are missing. Send no `since` the first time; repeat with the new `cursor` while `more` is true; keep the last one.
+  - `gone` = deleted or no longer visible. `reset: 1` = role, rights or team changed: throw the local copy away, this answer already starts the full read again.
+  - The last minute is sent again on the next call, so write rows by `id`, never append.
+  - `next`, `names` and `risk` inside a row come from other records and are only as fresh as the row. Work them out from the local copy, or read `get`.
+  - Allowed when the plan has ended.
+
 ## Actions
 | Call | Send | Notes |
 |---|---|---|

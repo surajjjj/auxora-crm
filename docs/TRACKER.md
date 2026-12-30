@@ -31,8 +31,9 @@ Honest state of every part of the spec. **Done** = built, connected and tested w
 | 16 Plans and payment | Part | Trial, reminder mails, read-only after the end. Missing: Control connection, plans, Razorpay |
 | 17 White label | Part | Logo, colour, corners. Missing: own domain, reseller |
 | Clickable demo, film, landing page | Part | Demo of 21 made-up companies runs in the browser (`demo/`). 58 second film, silent, Hinglish captions. Landing page in English (`landing/`). Missing: voice, other languages, prices, sign-up button, own address |
-| Live server, apps page, Market | Not started | Waits for the base code of a live product |
+| Live server | Part | crm.auxorasystems.com: DNS, SSL, database and cron are ready, files wait for the upload |
+| Apps page, Control, licence, Market | Not started | Base code is read on the server after the upload |
 
 ## Tests
-`node tests/api.mjs sqlite` and `… mysql`: 150 of 150 each (tenant isolation, rights, money sums, trial end, backup and restore included). `node tests/ui.mjs <base>`: 45 of 45, computer and phone size, Chromium. `node tests/demo.mjs <base>`: 168 of 168, every trade. `node tests/landing.mjs <base> <out>`: four widths, no errors, no sideways scroll.
+`node tests/api.mjs sqlite` and `… mysql`: 160 of 160 each (tenant isolation, rights, money sums, trial end, backup and restore included). `node tests/ui.mjs <base>`: 45 of 45, computer and phone size, Chromium. `node tests/demo.mjs <base>`: 168 of 168, every trade. `node tests/landing.mjs <base> <out>`: four widths, no errors, no sideways scroll.
 **Not tested:** a live server, a real mail account, Safari and Firefox, a real phone, many users at once, translations read by a second person.

@@ -122,6 +122,21 @@ try {
   ok('own field checked', (await a.call('save', { module: 'leads', id: l1.id, data: { [fm]: 'abc' } })).field === fm)
 
   // notes, files, activities, timeline
+  { // phone app: repeats and changes
+    const id = '5f0c1a52-1111-4222-8333-944444444444', H = { 'X-Request-Id': id }, body = { module: 'leads', data: { name: 'Twice Sent', phone: '9222222222' } }
+    const [x, y] = await Promise.all([a.call('save', body, H), a.call('save', body, H)]), z = await a.call('save', body, H)
+    ok('same request runs once', x.id > 0 && x.id === y.id && z.id === x.id && z.again === 1 && (await a.call('list', { module: 'leads', q: 'Twice Sent' })).total === 1, [x.id, y.id, z.id])
+    ok('a doubt is not remembered', !!(await a.call('save', body, { 'X-Request-Id': id + 'a' })).dup && (await a.call('save', { ...body, force: 1 }, { 'X-Request-Id': id + 'a' })).id > x.id)
+    { const o = await b.call('save', body, H); ok('key of another person', o.id > 0 && o.id !== x.id); await b.call('delete', { module: 'leads', ids: [o.id] }) }
+    const all = { leads: new Map(), contacts: new Map(), companies: new Map(), deals: new Map(), activities: new Map() }; let cur = '', turns = 0, r
+    const pull = async (who, map, since) => { let c = since, k = 0, res; do { res = await who.call('changes', { since: c, per: 3 }); for (const m in res.rows) { res.rows[m].forEach(q => map[m]?.set(q.id, q)); res.gone[m].forEach(i => map[m]?.delete(i)) } c = res.cursor; k++ } while (res.more && k < 200); return [c, k, res] }
+    ;[cur, turns, r] = await pull(a, all, ''); const want = {}; for (const m in all) want[m] = (await a.call('list', { module: m, per: 200 })).total
+    ok('changes: first read is complete', turns < 200 && Object.keys(all).every(m => all[m].size === want[m]), [turns, want]); ok('changes: only own organisation', ![...all.leads.values()].some(q => q.name === 'Student One'))
+    const like = (await a.call('list', { module: 'leads', q: 'Twice Sent' })).rows[0]; ok('changes: rows like list', JSON.stringify(Object.keys(all.leads.get(like.id)).sort()) === JSON.stringify(Object.keys(like).sort()))
+    await a.call('delete', { module: 'leads', ids: [x.id] }); await a.call('save', { module: 'leads', id: like.id === x.id ? x.id + 1 : like.id, data: { city: 'Pune' } })
+    ;[cur, turns, r] = await pull(a, all, cur); ok('changes: deleted and changed', !all.leads.has(x.id) && [...all.leads.values()].some(q => q.city === 'Pune') && !r.reset)
+    for (const q of (await a.call('list', { module: 'leads', q: 'Twice Sent' })).rows) await a.call('delete', { module: 'leads', ids: [q.id] })
+  }
   ok('note', !!(await a.call('note_save', { module: 'leads', record_id: l1.id, body: 'Met at expo' })).id)
   const up = (name, body, c = a, id = l1.id) => { const d = new FormData(); d.set('module', 'leads'); d.set('record_id', id); d.set('file', new Blob([body]), name); return c.call('file_add', d) }
   const fl = await up('plan.pdf', '%PDF-1.4 test'); ok('file added', !!fl.id, fl)
@@ -189,6 +204,15 @@ try {
   ok('mia cannot add people', (await mia.call('user_save', { name: 'z', email: 'z@z.example', role_id: role('Viewer'), active: 1, password: 'person-pass-1' })).status_code === 403)
   await a.call('user_save', { id: mgr.id, name: 'Mia', email: 'mia@alpha.example', role_id: role('Sales manager'), active: 1, perms: { leads: { acts: ['see', 'edit'], scope: 'team' }, people: { acts: ['see', 'edit'] } } })
   ok('own rights replace role', (await mia.call('list', { module: 'deals' })).status_code === 403)
+  { // a person who sees only the team: records handed away are gone, a change of rights starts again
+    let c = '', r; const seen = new Set(); do { r = await mia.call('changes', { since: c, per: 50 }); (r.rows.leads || []).forEach(q => seen.add(q.id)); c = r.cursor } while (r.more)
+    ok('changes: only what the rights show', seen.size === (await mia.call('list', { module: 'leads', per: 200 })).total && !r.rows.deals, [seen.size, Object.keys(r.rows)])
+    const l = (await a.call('save', { module: 'leads', data: { name: 'Moves Away', owner_id: mgr.id } })).id; r = await mia.call('changes', { since: c }); c = r.cursor; const came = r.rows.leads.some(q => q.id === l), boss = (await a.call('me')).me.id
+    await a.call('save', { module: 'leads', id: l, data: { owner_id: boss } }); r = await mia.call('changes', { since: c }); ok('changes: handed away', came && r.gone.leads.includes(l) && !r.rows.leads.some(q => q.id === l), [came, r.gone])
+    await a.call('delete', { module: 'leads', ids: [l] })
+    await a.call('user_save', { id: mgr.id, name: 'Mia', email: 'mia@alpha.example', role_id: role('Sales manager'), active: 1, perms: { leads: { acts: ['see', 'edit'], scope: 'own' }, people: { acts: ['see', 'edit'] } } }); r = await mia.call('changes', { since: r.cursor }); ok('changes: other rights start again', r.reset === 1)
+    await a.call('user_save', { id: mgr.id, name: 'Mia', email: 'mia@alpha.example', role_id: role('Sales manager'), active: 1, perms: { leads: { acts: ['see', 'edit'], scope: 'team' }, people: { acts: ['see', 'edit'] } } })
+  }
   ok('cannot give more than you have', (await mia.call('role_save', { name: 'Boss', perms: { deals: { acts: ['see'], scope: 'all' } } })).status_code === 403)
   ok('cannot make an owner', (await mia.call('user_save', { name: 'z', email: 'z@z.example', role_id: role('Owner'), active: 1, password: 'person-pass-1' })).status_code === 403)
   ok('cannot take over the owner', (await mia.call('user_save', { id: me.me.id, name: 'z', email: 'z@z.example', role_id: role('Owner'), active: 1, password: 'person-pass-1' })).status_code === 403)
@@ -199,8 +223,8 @@ try {
   // bulk, bin
   const two = (await a.call('list', { module: 'leads' })).rows.slice(0, 2).map(r => r.id)
   ok('bulk', (await a.call('bulk', { module: 'leads', ids: two, set: { source: 'event' }, tags: ['Batch'] })).done === 2 && (await L([{ f: 'tags', op: 'is', v: ['Batch'] }])).total === 2)
-  await a.call('delete', { module: 'leads', ids: two }); ok('in the bin', (await a.call('list', { module: 'leads', bin: 1 })).total === 2)
-  await a.call('restore', { module: 'leads', ids: two }); ok('back again', (await a.call('list', { module: 'leads', bin: 1 })).total === 0)
+  const bin0 = (await a.call('list', { module: 'leads', bin: 1 })).total; await a.call('delete', { module: 'leads', ids: two }); ok('in the bin', (await a.call('list', { module: 'leads', bin: 1 })).total === bin0 + 2)
+  await a.call('restore', { module: 'leads', ids: two }); ok('back again', (await a.call('list', { module: 'leads', bin: 1 })).total === bin0)
 
   // settings
   ok('sharing in turns', await (async () => { await a.call('settings_save', { part: 'assign', data: { mode: 'turn', users: [me.me.id, mgr.id] } }); const o = []; for (let i = 0; i < 3; i++) o.push((await lead(a, { name: 'turn' + i })).row.owner_id); return o[0] !== o[1] && o[0] === o[2] })())

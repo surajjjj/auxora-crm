@@ -6,6 +6,7 @@ require __DIR__ . '/app/boot.php';
 $ORG = $ME = null;
 q('DELETE FROM sessions WHERE expires_at<?', [now()]);
 q('DELETE FROM codes WHERE expires_at<?', [now()]);
+q('DELETE FROM done_calls WHERE at<?', [now(-30 * 86400)]);
 
 if (!cfg('demo') && !glob(STORE . '/backup/crm-' . gmdate('Ymd') . '-*.bak')) echo 'backup ', basename(backup_run((int) cfg('backup_keep', 14))), "\n";
 
