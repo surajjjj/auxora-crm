@@ -17,8 +17,7 @@ const run = async (vp, kinds, deep) => {
     await ok('open and convert', async () => { await p.getByRole('link', { name: 'Demo Visitor' }).first().click(); await p.getByRole('button', { name: 'Convert' }).first().click(); await p.locator('.veil').getByRole('button', { name: 'Convert' }).click(); await p.locator('.track').waitFor() })
     await ok('note', async () => { await p.getByPlaceholder('Write a note, or drop a file here').fill('Hello note'); await p.getByRole('button', { name: 'Save note' }).click(); await p.getByText('Hello note').waitFor() })
     await ok('calendar', async () => { await go('activities'); await p.getByRole('button', { name: 'Calendar' }).click(); await p.locator('.cal-box').waitFor() })
-    await ok('hindi', async () => { await go('settings/kind'); await p.getByText('Real estate').last().waitFor() })
-    await ok('switch in settings', async () => { await p.locator('.kinds button').filter({ hasText: 'IT and software' }).click(); await p.locator('.veil').getByRole('button', { name: 'Change' }).click(); await p.getByText('Opportunities').first().waitFor() })
+    await ok('only its own trade in settings', async () => { await go('settings/kind'); await p.locator('.kinds button').first().waitFor(); return await p.locator('.kinds button').count() === 1 })
     for (const s of ['me', 'company', 'look', 'mail', 'plan', 'people', 'targets', 'log', 'pipelines', 'fields', 'scoring', 'assign', 'forms']) { await go('settings/' + s); await fit('settings ' + s) }
   }
 }

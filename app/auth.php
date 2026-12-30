@@ -148,7 +148,8 @@ function c_signup(array $in): array
     $d = ['org' => trim((string) ($in['org'] ?? '')), 'name' => trim((string) ($in['name'] ?? '')), 'phone' => mb_substr(trim((string) ($in['phone'] ?? '')), 0, 40),
         'email' => good_email((string) ($in['email'] ?? '')), 'lang' => isset(langs_ready()[$in['lang'] ?? '']) ? $in['lang'] : 'en', 'tz' => tz()->getName()];
     if ($d['org'] === '' || mb_strlen($d['org']) > 150) fail(L('Write the name of your company.'), 422, [], ['field' => 'org']);
-    $d['industry'] = isset(industries()[$in['industry'] ?? '']) ? $in['industry'] : 'other';
+    $may = kinds_open();
+    $d['industry'] = isset($may[$in['industry'] ?? '']) ? $in['industry'] : (isset($may['other']) ? 'other' : array_key_first($may));
     if ($d['name'] === '' || mb_strlen($d['name']) > 120) fail(L('Write your name.'), 422, [], ['field' => 'name']);
     $d['pass'] = good_pass((string) ($in['password'] ?? ''));
     if (val('SELECT id FROM users WHERE email=?', [$d['email']])) fail(L('This email already has a login. Sign in or reset the password.'), 422, [], ['field' => 'email']);
@@ -178,6 +179,7 @@ function make_org(array $d): int
             $first = $first ?: $id;
         }
         apply_industry($d['industry'] ?? 'other', $d['lang'] ?? 'en');
+        save_org_set(['kinds' => [$d['industry'] ?? 'other']]); // only this trade, until Auxora opens more
         $uid = add('users', ['role_id' => $first, 'name' => $d['name'], 'email' => $d['email'], 'phone' => $d['phone'] ?? '', 'pass' => $d['pass'], 'lang' => $d['lang'] ?? 'en', 'created_at' => now()]);
         $GLOBALS['ORG'] = $was;
         return $uid;

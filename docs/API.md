@@ -41,11 +41,11 @@ Field types: `text long email phone url int money date datetime select tags bool
 
 ### Kinds of business
 Each organisation has one of 21 setups (20 trades and `other`). Nothing about a trade is fixed in a client: take everything from `me`.
-- `me.industries` `{key: name}`; `me.org.industry` the key in use; `me.org.steps` usual next steps, to offer while planning an activity.
+- `me.industries` `{key: name}` holds only the setups this company may use, normally just its own (before login: those offered at sign-up). Auxora opens others on the server with `php bin/kind.php <login email> <keys|all>`; the client cannot. With one entry, show no picker; `me.org.industry` the key in use; `me.org.steps` usual next steps, to offer while planning an activity.
 - `me.org.companies` false = customers are people: the `companies` module is then missing in `me.modules`, and company fields are missing in the others. A deal then shows its contact.
 - Module names (`Admission`, `Admissions`), stages and choices already carry the trade's words in `modules`, `pipelines`, `lists`. In Hindi and Marathi the module words stay the general ones; trade labels, stages and steps are English only so far.
 - The trade's own fields are named `x_i_<slug>`, listed in `me.modules.<module>.fields`, and saved like any other field.
-- `settings_save {part:"industry", data:{industry:"health"}}` changes the setup (old records stay), `data:{companies:1}` switches companies on. Read `me` again afterwards.
+- `settings_save {part:"industry", data:{industry:"health"}}` changes the setup, only to one in `me.industries`, else refused (old records stay), `data:{companies:1}` switches companies on. Read `me` again afterwards.
 
 ## Records: leads, contacts, companies, deals, activities
 | Call | Send | Answer |

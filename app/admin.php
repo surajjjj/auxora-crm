@@ -5,7 +5,7 @@ declare(strict_types=1);
 /** First call of every screen and of the phone app: who am I, what may I do, what exists. */
 function c_me(array $in): array
 {
-    $out = ['version' => VERSION, 'langs' => langs_ready(), 'lang' => lang(), 'demo' => (bool) cfg('demo'), 'industries' => array_map(fn($x) => $x['name'], industries()), 'signup' => !cfg('demo') && cfg('signup') !== false, 'me' => null];
+    $out = ['version' => VERSION, 'langs' => langs_ready(), 'lang' => lang(), 'demo' => (bool) cfg('demo'), 'industries' => array_map(fn($x) => $x['name'], kinds_open()), 'signup' => !cfg('demo') && cfg('signup') !== false, 'me' => null];
     if (empty($GLOBALS['ME'])) return $out;
     $u = $GLOBALS['ME'];
     $o = $GLOBALS['ORG'];
@@ -298,6 +298,7 @@ function c_settings_save(array $in): array
         case 'industry':
             if (isset($d['companies'])) save_org_set(['companies' => !empty($d['companies'])]);
             if (isset($d['industry'])) {
+                if (!isset(kinds_open()[(string) $d['industry']])) fail(L('Choose from the list.'), 403);
                 tx(fn() => apply_industry((string) $d['industry'], $GLOBALS['ORG']['lang']));
                 $s = unjs($GLOBALS['ORG']['settings']);
                 unset($s['companies']); // the new type decides again

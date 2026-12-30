@@ -23,6 +23,7 @@ const mailer = net.createServer(s => {
     } })
   s.on('error', () => {})
 }).listen(smtp)
+const setKind = (who, k) => execFileSync('php', [root + '/bin/kind.php', who, k], { env })
 const code = () => mails.at(-1).text.match(/>(\d{6})</)[1]
 const srv = spawn('php', ['-d', 'upload_max_filesize=20M', '-d', 'post_max_size=22M', '-S', `127.0.0.1:${port}`, '-t', root + '/public', root + '/public/index.php'], { env, stdio: ['ignore', 'ignore', 'pipe'] })
 let errs = ''; srv.stderr.on('data', d => { const s = String(d); if (/PHP (Warning|Fatal|Notice|Deprecated)|Stack trace|Exception/.test(s)) errs += s })
@@ -49,7 +50,7 @@ try {
   ok('same email refused', (await out.call('signup', { org: 'X', name: 'X', email: 'ASHA@alpha.example', password: 'alpha-pass-1' })).ok === false)
   const me = await a.call('me'); ok('me', me.me.name === 'Asha' && me.pipelines[0].stages.length === 6 && me.org.open, me)
   // business types
-  const kinds = Object.keys(me.industries); ok('21 business types', kinds.length === 21, kinds)
+  const kinds = Object.keys((await out.call('me')).industries); ok('21 business types', kinds.length === 21, kinds)
   { const sc = new Client(); await sc.call('signup', { org: 'School', name: 'Sara', email: 'sara@school.example', password: 'school-pass-1', industry: 'education' })
     const m = await sc.call('me'), w = (await sc.call('words', { lang: 'en' })).words
     ok('school setup', m.org.industry === 'education' && !m.org.companies && !m.modules.companies && m.pipelines.length === 1 && m.pipelines[0].name === 'Admissions' && m.pipelines[0].stages.at(-2).name === 'Admitted', m.pipelines)
@@ -57,11 +58,17 @@ try {
     ok('school words', w['Add deal'] === 'Add admission' && w['Also open a deal'] === 'Also open an admission' && w['Write the name of your company.'] === 'Write the name of your company.', w['Also open a deal'])
     const l = await sc.call('save', { module: 'leads', data: { name: 'Student One', phone: '9111111111', value: 50000, x_i_course: 'BBA' } }); ok('school lead', l.row?.x_i_course === 'BBA' && l.row.score === 40, l)
     const cv = await sc.call('lead_convert', { id: l.id, deal: { name: 'BBA', value: 50000 } }); ok('converts without a company', cv.deal_id > 0 && !cv.company_id, cv)
+    ok('only its own type is shown', Object.keys(m.industries).join() === 'education' && m.org.industry === 'education', m.industries)
+    ok('another type refused', !(await sc.call('settings_save', { part: 'industry', data: { industry: 'it' } })).ok)
+    ok('client cannot open more', !(await sc.call('settings_save', { part: 'kinds', data: { kinds: ['it'] } })).ok && Object.keys((await sc.call('me')).industries).length === 1)
+    setKind('sara@school.example', 'education,it'); ok('two types opened by Auxora', Object.keys((await sc.call('me')).industries).join() === 'education,it')
     ok('another type', (await sc.call('settings_save', { part: 'industry', data: { industry: 'it' } })).ok); const m2 = await sc.call('me')
     ok('old records stay', m2.pipelines.length === 2 && m2.org.companies && (await sc.call('get', { module: 'leads', id: l.id })).row.x_i_course === 'BBA', m2.pipelines)
-    const e = new Client(); await e.call('signup', { org: 'E', name: 'E', email: 'e@empty.example', password: 'empty-pass-1' }); const bad = []
+    const e = new Client(); await e.call('signup', { org: 'E', name: 'E', email: 'e@empty.example', password: 'empty-pass-1' }); setKind('e@empty.example', 'all'); const bad = []
     for (const k of kinds) { const r = await e.call('settings_save', { part: 'industry', data: { industry: k } }), x = await e.call('me'), st = x.pipelines[0]?.stages || []; if (!r.ok || x.pipelines.length !== 1 || st.filter(s => s.kind === 'won').length !== 1 || st.filter(s => s.kind === 'lost').length !== 1 || st.length < 5 || (k !== 'other' && !x.modules.leads.fields.some(f => f.k.startsWith('x_i_')))) bad.push(k, r.error, x.pipelines.length, st.length) }
     ok('every business type can be set', !bad.length, bad)
+    setKind('e@empty.example', 'health'); { const x = await e.call('me'); ok('moved to one type from the server', x.org.industry === 'health' && Object.keys(x.industries).join() === 'health' && x.pipelines.some(p => p.name === 'Treatment plans'), x.industries) }
+    conf(",'kinds'=>['health']"); await new Promise(r => setTimeout(r, 3200)); { const c = new Client(), m = await c.call('me'); await c.call('signup', { org: 'One', name: 'One', email: 'o@one.example', password: 'one-pass-123', industry: 'it' }); ok('an installation for one type', Object.keys(m.industries).join() === 'health' && (await c.call('me')).org.industry === 'health', m.industries) } conf(''); await new Promise(r => setTimeout(r, 3200))
     ok('unknown type refused', !(await e.call('settings_save', { part: 'industry', data: { industry: 'zzz' } })).ok)
   }
   ok('not signed in', (await out.call('list', { module: 'leads' })).status_code === 401)

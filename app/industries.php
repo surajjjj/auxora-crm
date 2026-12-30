@@ -207,3 +207,12 @@ function apply_industry(string $key, string $lang = 'en'): void
     }
     save_org_set($set);
 }
+
+/** The setups this company (or, before login, this installation) may use. Set by Auxora with bin/kind.php or in config.php, never by the client. */
+function kinds_open(): array
+{
+    $all = industries();
+    $may = ($GLOBALS['ORG'] ?? null) ? org_set('kinds') : null;
+    $may = $may ?: (cfg('kinds') ?: array_keys($all));
+    return array_intersect_key($all, array_flip($may)) ?: ['other' => $all['other']];
+}

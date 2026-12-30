@@ -38,7 +38,7 @@ function Kind() {
   const { boot, reload } = useApp(), [ask, askBox] = useAsk(), a = useSave(), o = boot.org
   const pick = async k => { if (k === o.industry || !await ask({ title: t('Change to {what}?', { what: t(boot.industries[k]) }), text: t('Its words, stages and fields are added. Your records and your own fields stay.'), yes: t('Change') })) return; a.run('settings_save', { part: 'industry', data: { industry: k } }, t('Saved'), reload) }
   return <><Head title={t('Business type')}>{t('Sets the words, stages and fields for you. You can change them later.')}</Head>{a.any}{askBox}
-    <ul className="kinds">{Object.entries(boot.industries).map(([k, n]) => { const I = KINDS[k] || Shapes; return <li key={k}><button aria-pressed={k === o.industry} disabled={a.busy} onClick={() => pick(k)}><I size={22} aria-hidden /><span>{t(n)}</span></button></li> })}</ul>
+    <ul className="kinds">{Object.entries(boot.industries).map(([k, n]) => { const I = KINDS[k] || Shapes; return <li key={k}><button aria-pressed={k === o.industry} disabled={a.busy || k === o.industry} onClick={() => pick(k)}><I size={22} aria-hidden /><span>{t(n)}</span></button></li> })}</ul>
     <section className="s-part"><Tick value={o.companies} disabled={a.busy} onChange={v => a.run('settings_save', { part: 'industry', data: { companies: v } }, t('Saved'), reload)}>{t('We also sell to companies')}</Tick></section></>
 }
 

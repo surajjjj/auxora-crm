@@ -16,3 +16,12 @@ A new language: translate `lang/en.json` in order, then `python3 build/words.py 
     php bin/demo.php health            # made-up company of one trade (keys in app/industries.php)
     sh demo/build.sh /tmp/demo         # clickable demo of all trades as plain files
     sh landing/build.sh /tmp/landing <demo address> <film.mp4>
+
+## Which trades a client gets
+
+    php bin/kind.php                              # all companies and what they may use
+    php bin/kind.php <login email> health         # only this trade
+    php bin/kind.php <login email> health,retail  # these two, the owner chooses
+    php bin/kind.php <login email> all
+
+`'kinds' => ['health']` in config.php limits a whole installation, sign-up included.

@@ -6,7 +6,7 @@ Honest state of every part of the spec. **Done** = built, connected and tested w
 |---|---|---|
 | Base: tenants, login, sessions | Done | Sign-up, 14-day trial, email-code 2-step, forgot password, sessions, throttling |
 | Roles and rights | Done | Rights per module and action, own/team/all records, own rights per person. Missing: field-level rights, territories |
-| Ready setups for 20 trades | Done | Own words, stages, fields and next steps, chosen at sign-up or in Settings. Trade labels are English only |
+| Ready setups for 20 trades | Done | Own words, stages, fields and next steps, chosen at sign-up. A company then sees only its own trade; more are opened on the server with `bin/kind.php`. Missing: the same switch in Control. Trade labels are English only |
 | 3A Dashboard | Part | One home page with parts that can be switched and ordered. Missing: several dashboards |
 | 3B Leads | Part | Web forms, scoring with reasons, sharing out, duplicates, import/export, convert. Missing: Facebook, Google and LinkedIn lead ads, enrichment, nurture mails |
 | 3C Contacts | Done | Timeline, notes, files, tags, own fields, reporting lines, consent ticks |
@@ -34,5 +34,5 @@ Honest state of every part of the spec. **Done** = built, connected and tested w
 | Live server, apps page, Market | Not started | Waits for the base code of a live product |
 
 ## Tests
-`node tests/api.mjs sqlite` and `… mysql`: 144 of 144 each (tenant isolation, rights, money sums, trial end, backup and restore included). `node tests/ui.mjs <base>`: 45 of 45, computer and phone size, Chromium. `node tests/demo.mjs <base>`: 169 of 169, every trade. `node tests/landing.mjs <base> <out>`: four widths, no errors, no sideways scroll.
+`node tests/api.mjs sqlite` and `… mysql`: 150 of 150 each (tenant isolation, rights, money sums, trial end, backup and restore included). `node tests/ui.mjs <base>`: 45 of 45, computer and phone size, Chromium. `node tests/demo.mjs <base>`: 168 of 168, every trade. `node tests/landing.mjs <base> <out>`: four widths, no errors, no sideways scroll.
 **Not tested:** a live server, a real mail account, Safari and Firefox, a real phone, many users at once, translations read by a second person.
