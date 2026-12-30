@@ -1,0 +1,78 @@
+<?php
+/* Front door: /api/<name>, public forms and the app page. */
+declare(strict_types=1);
+$path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+if (PHP_SAPI === 'cli-server' && $path !== '/' && is_file(__DIR__ . $path)) return false;
+require __DIR__ . '/../app/boot.php';
+
+const OPEN_API = ['me', 'words', 'login', 'login_code', 'logout', 'forgot', 'reset', 'signup', 'signup_code', 'form_submit'];
+// Still allowed when the trial or plan is over: reading, printing, downloading and the person's own login.
+const READ_API = ['me', 'words', 'logout', 'list', 'get', 'timeline', 'search', 'pick', 'board', 'calendar', 'dashboard', 'reports', 'log', 'people', 'settings', 'notices', 'sessions', 'session_end', 'prefs', 'profile', 'password', 'two_step', 'view_save', 'view_delete'];
+
+header('X-Content-Type-Options: nosniff');
+header('Referrer-Policy: same-origin');
+header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
+if (is_https()) header('Strict-Transport-Security: max-age=31536000');
+
+$ORG = $ME = null;
+$want = (string) ($_SERVER['HTTP_X_LANG'] ?? $_GET['lang'] ?? '');
+
+if (preg_match('~^/f/([a-f0-9]{24})$~', $path, $m)) {
+    $LANG = isset(langs_ready()[$want]) ? $want : 'en';
+    form_page($m[1]);
+}
+
+if (preg_match('~^/api/([a-z_]+)$~', $path, $m)) {
+    $name = $m[1];
+    header('Cache-Control: no-store');
+    header('X-Frame-Options: DENY');
+    try {
+        $LANG = isset(langs_ready()[$want]) ? $want : 'en';
+        start_session();
+        if ($ME) $LANG = isset(langs_ready()[$ME['lang'] ?? '']) ? $ME['lang'] : ($ORG['lang'] ?? 'en');
+        if ($_SERVER['REQUEST_METHOD'] === 'GET') { // downloads
+            if (!$ME) fail(L('Please sign in.'), 401);
+            if (!in_array($name, ['file', 'export', 'export_all', 'sample', 'log'], true)) fail(L('This page does not exist.'), 404);
+            ("g_$name")();
+        }
+        // The header cannot be sent by another website's form, and the cookie is SameSite=Strict.
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST' || ($_SERVER['HTTP_X_CRM'] ?? '') !== '1' || !function_exists("c_$name")) fail(L('This page does not exist.'), 404);
+        if (!in_array($name, OPEN_API, true)) {
+            if (!$ME) fail(L('Please sign in.'), 401);
+            $looks = ($name === 'targets' || $name === 'translations');
+            $in0 = $looks ? unjs((string) file_get_contents('php://input')) : [];
+            if (!in_array($name, READ_API, true) && !($looks && !isset($in0['amounts']) && !isset($in0['set'])) && !org_open()) fail(L('Your plan has ended. You can still read, print and download everything.'), 402);
+        }
+        $in = str_starts_with($_SERVER['CONTENT_TYPE'] ?? '', 'multipart/') ? [] : unjs((string) file_get_contents('php://input'));
+        $r = ['ok' => true] + ("c_$name")($in);
+    } catch (ApiError $e) {
+        http_response_code($e->status);
+        $r = ['ok' => false, 'error' => t($e->key, $e->vars)] + $e->extra;
+    } catch (Throwable $e) {
+        error_log((string) $e);
+        http_response_code(500);
+        $r = ['ok' => false, 'error' => t('Something went wrong on the server. Nothing was changed.')] + (cfg('dev') ? ['trace' => (string) $e] : []);
+    }
+    header('Content-Type: application/json; charset=utf-8');
+    echo js($r);
+    exit;
+}
+
+if (str_starts_with($path, '/api/') || str_starts_with($path, '/assets/')) { http_response_code(404); exit; }
+
+header("Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'");
+header('Content-Type: text/html; charset=utf-8');
+header('Cache-Control: no-cache');
+$v = fn($f) => "/assets/$f?v=" . (@filemtime(__DIR__ . "/assets/$f") ?: VERSION);
+?><!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Auxora CRM</title>
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="<?= $v('fonts.css') ?>">
+<link rel="stylesheet" href="<?= $v('app.css') ?>">
+</head>
+<body><div id="app"></div><script src="<?= $v('app.js') ?>"></script></body>
+</html>

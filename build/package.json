@@ -1,0 +1,28 @@
+{
+  "name": "build",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@fontsource-variable/anek-bangla": "^6.0.0",
+    "@fontsource-variable/anek-devanagari": "^6.0.0",
+    "@fontsource-variable/anek-gujarati": "^6.0.0",
+    "@fontsource-variable/anek-gurmukhi": "^6.0.0",
+    "@fontsource-variable/anek-kannada": "^6.0.0",
+    "@fontsource-variable/anek-latin": "^6.0.1",
+    "@fontsource-variable/anek-malayalam": "^6.0.0",
+    "@fontsource-variable/anek-tamil": "^6.0.0",
+    "@fontsource-variable/anek-telugu": "^6.0.0",
+    "esbuild": "^0.28.2",
+    "lucide-react": "^1.97.0",
+    "playwright-core": "^1.66.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}
