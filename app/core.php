@@ -196,6 +196,7 @@ function words(string $code): array
     return $m["$org:$code"] ??= (function () use ($code, $org) {
         $read = fn($c) => is_file($f = ROOT . "/lang/$c.json") ? unjs((string) file_get_contents($f)) : [];
         $w = $code === 'en' ? $read('en') : array_merge($read('en'), array_filter($read($code), fn($v) => $v !== ''));
+        if ($org && $code === 'en') $w = industry_words($w);
         if ($org) foreach (rows('SELECT word, text FROM words WHERE org_id=? AND lang=?', [$org, $code]) as $r) $w[$r['word']] = $r['text'];
         return $w;
     })();

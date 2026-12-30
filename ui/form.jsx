@@ -79,7 +79,8 @@ export function Editor({ module, row, preset, onClose, onSaved }) {
       toast(row ? t('Saved') : t('Added')); onSaved(r); onClose()
     } catch (e) { setErr(e); if (rest.some(f => f.k === e.field)) setMore(true) } finally { setBusy(false) }
   }
-  const line = f => f.k === 'remind' ? <Row key={f.k} label={t('Remind me')}><Pick value={d.remind ?? ''} onChange={v => set({ remind: v })} options={(REMIND.some(([v]) => v == (d.remind ?? '')) ? REMIND : [...REMIND, [d.remind, t('{n} minutes before', { n: d.remind })]]).map(([v, l]) => [v, t(l)])} /></Row>
+  const line = f => f.k === 'subject' && !row && boot.org.steps.length > 0 ? <Row key={f.k} label={label(f)} need wide error={err?.field === f.k ? err.message : null}><Input f={f} d={d} set={set} /><span className="steps">{boot.org.steps.map(x => <button type="button" key={x} aria-pressed={d.subject === x} onClick={() => set({ subject: x })}>{x}</button>)}</span></Row>
+    : f.k === 'remind' ? <Row key={f.k} label={t('Remind me')}><Pick value={d.remind ?? ''} onChange={v => set({ remind: v })} options={(REMIND.some(([v]) => v == (d.remind ?? '')) ? REMIND : [...REMIND, [d.remind, t('{n} minutes before', { n: d.remind })]]).map(([v, l]) => [v, t(l)])} /></Row>
     : <Row key={f.k} label={label(f)} need={f.req} wide={['long', 'tags'].includes(f.type) || f.k === 'name' || f.k === 'subject'} error={err?.field === f.k ? err.message : null}><Input f={f} d={d} set={set} /></Row>
   return <Sheet side title={row ? t('Change {what}', { what: row.name || row.subject }) : t(m.add)} onClose={onClose} guard={() => Object.keys(touched).length > 0}
     foot={<><Btn onClick={onClose}>{t('Cancel')}</Btn><Btn kind="main" busy={busy} onClick={() => save(!!dup)}>{dup ? t('Save anyway') : t('Save')}</Btn></>}>

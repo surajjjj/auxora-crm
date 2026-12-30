@@ -12,7 +12,7 @@ export const setPipe = id => { PIPE = id; MODE = 'board' }
 function Card({ d, st, onMove, can, drag }) {
   const late = d.risk.length > 0
   return <article className={cx('card', drag.id === d.id && 'gone')} draggable={can} onDragStart={e => { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', d.id); setTimeout(() => drag.set(d), 0) }} onDragEnd={() => drag.set(null)}>
-    <a href={`#/deals/${d.id}`} draggable={false}><b>{d.name}</b>{d.names?.company_id && <span className="cut">{d.names.company_id}</span>}</a>
+    <a href={`#/deals/${d.id}`} draggable={false}><b>{d.name}</b>{(d.names?.company_id || d.names?.contact_id) && <span className="cut">{d.names.company_id || d.names.contact_id}</span>}</a>
     <p><strong>{money(d.value)}</strong>{d.close_date && <time>{dayShort(d.close_date)}</time>}</p>
     <footer><Face id={d.owner_id} sm />{late ? <span className="late" title={d.risk.map(x => t(x)).join('\n')}><AlertTriangle size={13} />{t(d.risk[0])}</span> : <span className="dim">{d.status === 'open' ? t('{n} days here', { n: num(d.days) }) : ''}</span>}
       {can && <Menu end label={t('Move to')} icon={MoreVertical} items={[{ head: t('Move to') }, ...st.filter(s => s.id != d.stage_id).map(s => ({ text: s.name, run: () => onMove(d, s) }))]} />}</footer>

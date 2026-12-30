@@ -5,15 +5,15 @@ declare(strict_types=1);
 /** First call of every screen and of the phone app: who am I, what may I do, what exists. */
 function c_me(array $in): array
 {
-    $out = ['version' => VERSION, 'langs' => langs_ready(), 'lang' => lang(), 'demo' => (bool) cfg('demo'), 'signup' => !cfg('demo') && cfg('signup') !== false, 'me' => null];
+    $out = ['version' => VERSION, 'langs' => langs_ready(), 'lang' => lang(), 'demo' => (bool) cfg('demo'), 'industries' => array_map(fn($x) => $x['name'], industries()), 'signup' => !cfg('demo') && cfg('signup') !== false, 'me' => null];
     if (empty($GLOBALS['ME'])) return $out;
     $u = $GLOBALS['ME'];
     $o = $GLOBALS['ORG'];
     $mods = [];
     foreach (modules() as $m => $d) {
-        if (!can($m)) continue;
+        if (!can($m) || ($m === 'companies' && !has_companies())) continue;
         $f = [];
-        foreach (fields_of($m) as $k => $x) $f[] = ['k' => $k, 'label' => $x[0], 'type' => $x[1]] + $x[2];
+        foreach (fields_of($m) as $k => $x) if (empty($x[2]['hide'])) $f[] = ['k' => $k, 'label' => $x[0], 'type' => $x[1]] + $x[2];
         $mods[$m] = ['one' => $d['one'], 'many' => $d['many'], 'add' => $d['add'], 'sort' => $d['sort'], 'fields' => $f, 'acts' => array_values(array_filter(ACTS, fn($a) => can($m, $a)))];
     }
     $areas = [];
@@ -22,7 +22,7 @@ function c_me(array $in): array
     return [
         'langs' => array_intersect_key(LANGS, array_flip($langs ?: ['en'])),
         'me' => ['id' => (int) $u['id'], 'name' => $u['name'], 'email' => $u['email'], 'phone' => $u['phone'], 'job' => $u['job'], 'role' => $u['role_name'], 'owner' => (bool) $u['is_owner'], 'two_step' => (bool) $u['two_step'], 'prefs' => (object) unjs($u['prefs'])],
-        'org' => ['id' => (int) $o['id'], 'name' => $o['name'], 'currency' => $o['currency'], 'tz' => $o['tz'], 'country' => $o['country'], 'plan' => $o['plan'], 'trial' => !$o['paid_until'], 'ends' => plan_ends(), 'open' => org_open(), 'brand' => (object) org_set('brand', []), 'mail' => mail_conf() !== null],
+        'org' => ['id' => (int) $o['id'], 'name' => $o['name'], 'currency' => $o['currency'], 'tz' => $o['tz'], 'country' => $o['country'], 'plan' => $o['plan'], 'trial' => !$o['paid_until'], 'ends' => plan_ends(), 'open' => org_open(), 'industry' => org_set('industry', 'other'), 'companies' => has_companies(), 'steps' => industry()['steps'], 'brand' => (object) org_set('brand', []), 'mail' => mail_conf() !== null],
         'modules' => $mods, 'areas' => $areas, 'lists' => lists(), 'pipelines' => pipes(),
         'users' => array_map(fn($r) => ['id' => (int) $r['id'], 'name' => $r['name'], 'active' => (int) $r['active']], rows('SELECT id, name, active FROM users WHERE org_id=? ORDER BY name', [org_id()])),
         'views' => array_map(fn($r) => ['id' => (int) $r['id'], 'mine' => $r['user_id'] == $u['id'], 'conf' => unjs($r['conf'])] + $r, rows('SELECT id, user_id, module, name, shared, conf FROM saved_views WHERE org_id=? AND (user_id=? OR shared=1) ORDER BY name', [org_id(), $u['id']])),
@@ -294,6 +294,15 @@ function c_settings_save(array $in): array
         case 'security':
             if (!empty($d['two_step_all']) && !mail_conf()) fail(L('Add a mail account first, so the codes can be sent.'));
             save_org_set(['two_step_all' => !empty($d['two_step_all'])]);
+            break;
+        case 'industry':
+            if (isset($d['companies'])) save_org_set(['companies' => !empty($d['companies'])]);
+            if (isset($d['industry'])) {
+                tx(fn() => apply_industry((string) $d['industry'], $GLOBALS['ORG']['lang']));
+                $s = unjs($GLOBALS['ORG']['settings']);
+                unset($s['companies']); // the new type decides again
+                upd('orgs', ['settings' => js($s)], 'id=?', [org_id()]);
+            }
             break;
         case 'langs':
             $l = array_values(array_intersect(array_keys(langs_ready()), (array) ($d['langs'] ?? [])));

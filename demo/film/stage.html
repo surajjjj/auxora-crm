@@ -1,0 +1,10 @@
+<!DOCTYPE html><meta charset="utf-8"><link rel="stylesheet" href="/demo/fonts.css"><style>
+*{box-sizing:border-box}body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#17202b;color:#fff;font-family:Anek,system-ui,sans-serif;position:relative}
+#cap{position:absolute;left:96px;right:96px;top:26px;height:96px;display:flex;align-items:center;gap:28px}#cap b{font-size:46px;font-weight:660;white-space:nowrap}#cap b:before{content:"";display:inline-block;width:14px;height:40px;background:#f2b110;margin-right:22px;vertical-align:-5px}#cap span{font-size:34px;color:#c3ccd6}
+.win{position:absolute;border:0;background:#fff;transform-origin:0 0}#w{left:96px;top:132px;width:1440px;height:758px;transform:scale(1.2);border-radius:10px}
+.ph{width:390px;height:780px;top:170px;transform:scale(1.08);border-radius:26px;box-shadow:0 0 0 9px #000}
+#card{position:absolute;inset:0;background:#17202b;display:flex;flex-direction:column;justify-content:center;padding:0 150px}#card h1{font-size:140px;margin:0;font-weight:700;line-height:1.1}#card h2{font-size:58px;margin:10px 0 50px;font-weight:500;color:#f2b110}#card p{font-size:36px;line-height:1.55;color:#c3ccd6;margin:0;max-width:1500px}
+#cur{position:absolute;left:0;top:0;width:44px;pointer-events:none;display:none;filter:drop-shadow(0 2px 3px #0008)}#ring{position:absolute;width:56px;height:56px;border-radius:50%;border:5px solid #f2b110;pointer-events:none;display:none}
+[hidden]{display:none!important}</style>
+<div id="cap"><b></b><span></span></div><iframe class="win" id="w" src="/demo/index.html"></iframe><div id="phones" hidden></div><div id="card" hidden></div>
+<div id="ring"></div><svg id="cur" viewBox="0 0 24 24"><path d="M4 2l15 12-7 1 4 7-3 1.500-4-7-5 5z" fill="#fff" stroke="#111" stroke-width="1.300"/></svg>

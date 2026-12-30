@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Auxora CRM demo</title>
+<meta name="claude:search" content="A clickable demo of a sales CRM. Choose one of 21 kinds of business and the words, stages, fields and made-up records change: enquiries, admissions, bookings, orders. Leads, deal board, calendar, reports and settings can be tried out. Nothing is stored on a server.">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="app.css">
+<style>
+#demo{height:46px;display:flex;align-items:center;gap:12px;padding:0 14px;background:#17202b;color:#fff;font:500 15px/1.2 Anek,system-ui,sans-serif}
+#demo b{white-space:nowrap}#demo select{font:inherit;font-size:16px;color:#17202b;background:#f2b110;border:0;border-radius:8px;height:34px;padding:0 10px;min-width:0;max-width:280px;font-weight:600}#demo span{margin-inline-start:auto;color:#c3ccd6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#app .app{height:calc(100dvh - 46px)}
+@media(max-width:760px){#demo b{display:none}#demo select{flex:none;max-width:62%}#demo span{font-size:13px}}
+</style>
+</head>
+<body><div id="demo"><b>Auxora CRM demo</b><select id="kind" aria-label="Business type"><!--KINDS--></select><span id="say" role="status">Opening…</span></div><div id="app"></div>
+<script src="server.js"></script><script src="app.js"></script></body>
+</html>

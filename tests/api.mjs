@@ -48,6 +48,22 @@ try {
   ok('second org', (await b.call('signup', { org: 'Beta', name: 'Bilal', email: 'bilal@beta.example', password: 'beta-pass-11' })).step === 'in')
   ok('same email refused', (await out.call('signup', { org: 'X', name: 'X', email: 'ASHA@alpha.example', password: 'alpha-pass-1' })).ok === false)
   const me = await a.call('me'); ok('me', me.me.name === 'Asha' && me.pipelines[0].stages.length === 6 && me.org.open, me)
+  // business types
+  const kinds = Object.keys(me.industries); ok('21 business types', kinds.length === 21, kinds)
+  { const sc = new Client(); await sc.call('signup', { org: 'School', name: 'Sara', email: 'sara@school.example', password: 'school-pass-1', industry: 'education' })
+    const m = await sc.call('me'), w = (await sc.call('words', { lang: 'en' })).words
+    ok('school setup', m.org.industry === 'education' && !m.org.companies && !m.modules.companies && m.pipelines.length === 1 && m.pipelines[0].name === 'Admissions' && m.pipelines[0].stages.at(-2).name === 'Admitted', m.pipelines)
+    ok('school fields', m.modules.leads.fields.some(f => f.k === 'x_i_course') && !m.modules.leads.fields.some(f => f.k === 'company'))
+    ok('school words', w['Add deal'] === 'Add admission' && w['Also open a deal'] === 'Also open an admission' && w['Write the name of your company.'] === 'Write the name of your company.', w['Also open a deal'])
+    const l = await sc.call('save', { module: 'leads', data: { name: 'Student One', phone: '9111111111', value: 50000, x_i_course: 'BBA' } }); ok('school lead', l.row?.x_i_course === 'BBA' && l.row.score === 40, l)
+    const cv = await sc.call('lead_convert', { id: l.id, deal: { name: 'BBA', value: 50000 } }); ok('converts without a company', cv.deal_id > 0 && !cv.company_id, cv)
+    ok('another type', (await sc.call('settings_save', { part: 'industry', data: { industry: 'it' } })).ok); const m2 = await sc.call('me')
+    ok('old records stay', m2.pipelines.length === 2 && m2.org.companies && (await sc.call('get', { module: 'leads', id: l.id })).row.x_i_course === 'BBA', m2.pipelines)
+    const e = new Client(); await e.call('signup', { org: 'E', name: 'E', email: 'e@empty.example', password: 'empty-pass-1' }); const bad = []
+    for (const k of kinds) { const r = await e.call('settings_save', { part: 'industry', data: { industry: k } }), x = await e.call('me'), st = x.pipelines[0]?.stages || []; if (!r.ok || x.pipelines.length !== 1 || st.filter(s => s.kind === 'won').length !== 1 || st.filter(s => s.kind === 'lost').length !== 1 || st.length < 5 || (k !== 'other' && !x.modules.leads.fields.some(f => f.k.startsWith('x_i_')))) bad.push(k, r.error, x.pipelines.length, st.length) }
+    ok('every business type can be set', !bad.length, bad)
+    ok('unknown type refused', !(await e.call('settings_save', { part: 'industry', data: { industry: 'zzz' } })).ok)
+  }
   ok('not signed in', (await out.call('list', { module: 'leads' })).status_code === 401)
   ok('no header refused', (await a.call('list', { module: 'leads' }, { 'X-CRM': '0' })).status_code === 404)
   ok('unknown module', (await a.call('list', { module: 'users' })).status_code === 404)

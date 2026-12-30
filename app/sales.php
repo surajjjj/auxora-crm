@@ -296,7 +296,10 @@ function c_dashboard(array $in): array
         $out['fresh'] = with_names('leads', rows("SELECT r.* FROM leads r WHERE $w AND r.status='new' AND NOT EXISTS (SELECT 1 FROM activities a WHERE a.org_id=r.org_id AND a.module='leads' AND a.record_id=r.id AND a.deleted_at IS NULL) ORDER BY r.score DESC, r.id DESC LIMIT 6", $p));
         $out['sources'] = array_map(fn($r) => ['k' => $r['source'], 'n' => (int) $r['n'], 'won' => (int) $r['c']], rows("SELECT r.source, COUNT(*) n, SUM(CASE WHEN r.status='converted' THEN 1 ELSE 0 END) c FROM leads r WHERE $w AND r.created_at>=? AND r.created_at<? GROUP BY r.source ORDER BY n DESC", [...$p, $from, $to]));
     }
-    if (can('companies')) {
+    if (!has_companies() && can('contacts')) {
+        [$w, $p] = wall('contacts', 'r');
+        $out['tiles']['customers'] = ['now' => (int) val("SELECT COUNT(*) FROM contacts r WHERE $w AND r.deleted_at IS NULL AND EXISTS (SELECT 1 FROM deals d WHERE d.org_id=r.org_id AND d.contact_id=r.id AND d.status='won' AND d.deleted_at IS NULL)", $p), 'people' => 1];
+    } elseif (can('companies')) {
         [$w, $p] = wall('companies', 'r');
         $out['tiles']['customers'] = ['now' => (int) val("SELECT COUNT(*) FROM companies r WHERE $w AND r.deleted_at IS NULL AND r.kind='customer'", $p)];
     }

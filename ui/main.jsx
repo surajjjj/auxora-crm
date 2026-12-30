@@ -74,7 +74,7 @@ function Frame({ path }) {
 function App() {
   const [boot, setBoot] = useState(null), [err, setErr] = useState(null), [path, setPath] = useState(route), [tick, setTick] = useState(0), [toasts, setToasts] = useState([]), [tabs, setTabs] = useState(saved), [, draw] = useState(0)
   const load = useCallback(async l => { try { const b = await api('me'); const want = l || (b.me ? b.lang : localStorage.lang && b.langs[localStorage.lang] ? localStorage.lang : b.lang), w = await api('words', { lang: want }); setWords(w.lang, w.words); setLocale(b.org); look(b.me?.prefs.theme, b.org?.brand); document.title = b.org ? `${b.org.name} · Auxora CRM` : 'Auxora CRM'; setBoot(b); setErr(null) } catch (e) { setErr(e) } }, [])
-  useEffect(() => { load(); const h = () => setPath(route()), o = () => load(); addEventListener('hashchange', h); addEventListener('signed-out', o); const mq = matchMedia('(prefers-color-scheme: dark)'); mq.addEventListener('change', o); return () => { removeEventListener('hashchange', h); removeEventListener('signed-out', o); mq.removeEventListener('change', o) } }, [])
+  useEffect(() => { load(); const h = () => setPath(route()), o = () => load(); addEventListener('hashchange', h); addEventListener('signed-out', o); const fresh = () => { setTabs([]); load().then(() => setTick(n => n + 1)) }; addEventListener('demo-new', fresh); const mq = matchMedia('(prefers-color-scheme: dark)'); mq.addEventListener('change', o); return () => { removeEventListener('hashchange', h); removeEventListener('signed-out', o); removeEventListener('demo-new', fresh); mq.removeEventListener('change', o) } }, [])
   useEffect(() => { sessionStorage.tabs = JSON.stringify(tabs) }, [tabs])
   const toast = (text, bad) => { const id = Math.random(); setToasts(x => [...x.slice(-2), { id, text, bad }]); setTimeout(() => setToasts(x => x.filter(y => y.id !== id)), bad ? 7000 : 3200) }
   if (err && !boot) return <Fault error={err} retry={() => load()} />
@@ -84,6 +84,6 @@ function App() {
     setPrefs: s => { setBoot(b => ({ ...b, me: { ...b.me, prefs: { ...b.me.prefs, ...s } } })); if (s.theme) { look(s.theme, boot.org.brand); draw(n => n + 1) } api('prefs', { set: s }).catch(e => toast(e.message, 1)) },
     tab: (k, n, m) => setTabs(x => x.some(y => y.k === k) ? x.map(y => y.k === k ? { ...y, n } : y) : [...x.slice(-7), { k, n, m }]), closeTab: k => setTabs(x => x.filter(y => y.k !== k)),
     out: () => api('logout').then(() => { setTabs([]); go('login'); load() }) }
-  return <Ctx.Provider value={app}>{boot.me ? <Frame path={path} /> : <Auth boot={boot} page={path[0]} start={() => load()} lang={lang()} setLang={setLang} />}<div className="toasts" role="status" aria-live="polite">{toasts.map(x => <div key={x.id} className={cx(x.bad && 'bad')}>{x.text}</div>)}</div></Ctx.Provider>
+  return <Ctx.Provider value={app}>{boot.me ? <Frame key={boot.org.name} path={path} /> : <Auth boot={boot} page={path[0]} start={() => load()} lang={lang()} setLang={setLang} />}<div className="toasts" role="status" aria-live="polite">{toasts.map(x => <div key={x.id} className={cx(x.bad && 'bad')}>{x.text}</div>)}</div></Ctx.Provider>
 }
 createRoot(document.getElementById('app')).render(<App />)

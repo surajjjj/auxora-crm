@@ -148,6 +148,7 @@ function c_signup(array $in): array
     $d = ['org' => trim((string) ($in['org'] ?? '')), 'name' => trim((string) ($in['name'] ?? '')), 'phone' => mb_substr(trim((string) ($in['phone'] ?? '')), 0, 40),
         'email' => good_email((string) ($in['email'] ?? '')), 'lang' => isset(langs_ready()[$in['lang'] ?? '']) ? $in['lang'] : 'en', 'tz' => tz()->getName()];
     if ($d['org'] === '' || mb_strlen($d['org']) > 150) fail(L('Write the name of your company.'), 422, [], ['field' => 'org']);
+    $d['industry'] = isset(industries()[$in['industry'] ?? '']) ? $in['industry'] : 'other';
     if ($d['name'] === '' || mb_strlen($d['name']) > 120) fail(L('Write your name.'), 422, [], ['field' => 'name']);
     $d['pass'] = good_pass((string) ($in['password'] ?? ''));
     if (val('SELECT id FROM users WHERE email=?', [$d['email']])) fail(L('This email already has a login. Sign in or reset the password.'), 422, [], ['field' => 'email']);
@@ -176,10 +177,7 @@ function make_org(array $d): int
             $id = add('roles', ['name' => t($n, [], $d['lang'] ?? 'en'), 'is_owner' => $own, 'perms' => js($p)]);
             $first = $first ?: $id;
         }
-        $pl = add('pipelines', ['name' => t('Sales', [], $d['lang'] ?? 'en'), 'pos' => 0]);
-        foreach ([[L('Enquiry'), 'open', 10, 7], [L('Meeting'), 'open', 25, 10], [L('Proposal sent'), 'open', 50, 14], [L('Negotiation'), 'open', 75, 14], [L('Won'), 'won', 100, 0], [L('Lost'), 'lost', 0, 0]] as $i => [$n, $k, $c, $r]) {
-            add('stages', ['pipeline_id' => $pl, 'name' => t($n, [], $d['lang'] ?? 'en'), 'kind' => $k, 'chance' => $c, 'rot_days' => $r, 'pos' => $i]);
-        }
+        apply_industry($d['industry'] ?? 'other', $d['lang'] ?? 'en');
         $uid = add('users', ['role_id' => $first, 'name' => $d['name'], 'email' => $d['email'], 'phone' => $d['phone'] ?? '', 'pass' => $d['pass'], 'lang' => $d['lang'] ?? 'en', 'created_at' => now()]);
         $GLOBALS['ORG'] = $was;
         return $uid;

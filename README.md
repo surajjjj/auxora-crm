@@ -10,3 +10,9 @@ PHP 8.1+ (PDO, MySQL/MariaDB or SQLite) and React. State of the work: `docs/TRAC
 Web root is `public/`. `storage/` holds config.php, app.key, files, backups: never overwrite it on a live server.
 `cron.php` runs every hour: trial mails, daily encrypted backup. `bin/restore.php` brings a backup back.
 A new language: translate `lang/en.json` in order, then `python3 build/words.py <list> <code>`.
+
+## Demo and landing page
+
+    php bin/demo.php health            # made-up company of one trade (keys in app/industries.php)
+    sh demo/build.sh /tmp/demo         # clickable demo of all trades as plain files
+    sh landing/build.sh /tmp/landing <demo address> <film.mp4>

@@ -25,7 +25,7 @@ Texts such as field labels, list choices and notice texts arrive as English phra
 | `login_code` | `ticket, code` | `step:"in", token` |
 | `forgot` | `email` | `ticket` (same answer when the email is unknown) |
 | `reset` | `ticket, code, password` | |
-| `signup` | `org, name, email, password, phone?, lang?` (zone from `X-TZ`) | as `login` |
+| `signup` | `org, name, email, password, phone?, lang?, industry?` (a key of `me.industries`, default `other`) (zone from `X-TZ`) | as `login` |
 | `signup_code` | `ticket, code` | as `login_code` |
 | `logout` | | ends this session |
 
@@ -38,6 +38,14 @@ Codes: 6 digits, 10 minutes, 5 tries. Passwords: 10 characters or more with a le
 Field types: `text long email phone url int money date datetime select tags bool user ref`. Extras: `req`, `max`, `ro` (read only), `show` (in the list by default), `list` (choices in `lists`), `opts` (own choices), `ref` (module it points to), `default`.
 
 `words {lang}` → `words: {English phrase: translation}`. Keep a copy on the phone; `{marks}` are filled by the app.
+
+### Kinds of business
+Each organisation has one of 21 setups (20 trades and `other`). Nothing about a trade is fixed in a client: take everything from `me`.
+- `me.industries` `{key: name}`; `me.org.industry` the key in use; `me.org.steps` usual next steps, to offer while planning an activity.
+- `me.org.companies` false = customers are people: the `companies` module is then missing in `me.modules`, and company fields are missing in the others. A deal then shows its contact.
+- Module names (`Admission`, `Admissions`), stages and choices already carry the trade's words in `modules`, `pipelines`, `lists`. In Hindi and Marathi the module words stay the general ones; trade labels, stages and steps are English only so far.
+- The trade's own fields are named `x_i_<slug>`, listed in `me.modules.<module>.fields`, and saved like any other field.
+- `settings_save {part:"industry", data:{industry:"health"}}` changes the setup (old records stay), `data:{companies:1}` switches companies on. Read `me` again afterwards.
 
 ## Records: leads, contacts, companies, deals, activities
 | Call | Send | Answer |

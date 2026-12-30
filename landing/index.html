@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Auxora CRM</title>
+<meta name="claude:search" content="Landing page of Auxora CRM, a sales CRM with ready setups for 20 kinds of business. An animated card file on a marigold ground shows a sale moving through each trade's own stages. A visitor can pick a trade, follow one enquiry through real screens with made-up data, watch a one minute film and open the demo.">
+<meta name="description" content="A sales CRM with ready setups for 20 kinds of business: your words, your stages, your fields.">
+<link rel="stylesheet" href="fonts.css">
+<style>
+:root{--sun:#f2b110;--sun2:#ffcf4d;--ink:#17202b;--desk:#e4e8ec;--mute:#4c5866;--good:#167a48;--line:#d5dbe1;--ease:cubic-bezier(.2,.75,.2,1)}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;color-scheme:light;background:#fff;color:var(--ink);font:17px/1.55 Anek,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ul{margin:0}img,video{max-width:100%;display:block}a{color:inherit}button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #1c63c9;outline-offset:3px;border-radius:6px}
+.band{padding-block:clamp(60px,8vw,124px);padding-inline:max(5vw,16px)}.in{max-width:1240px;margin-inline:auto}
+h2{font-size:clamp(34px,4.6vw,60px);line-height:1.04;font-weight:680;letter-spacing:-.022em;max-width:17ch;text-wrap:balance}
+.lead{font-size:clamp(18px,1.6vw,21px);line-height:1.5;max-width:52ch;margin-top:18px}
+.go{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:0 26px;border-radius:12px;font-weight:640;font-size:18px;text-decoration:none;background:var(--ink);color:#fff;border:2px solid var(--ink);transition:transform .25s var(--ease),box-shadow .25s}
+.go:hover{transform:translateY(-3px);box-shadow:0 12px 22px -10px #17202b99}.go.b{background:none;color:var(--ink)}.go.y{background:var(--sun);border-color:var(--sun);color:var(--ink)}
+/* top */
+.top{position:sticky;top:0;z-index:20;background:var(--sun);padding:10px max(5vw,16px)}.top .in{display:flex;align-items:center;gap:30px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:720;font-size:21px;text-decoration:none;margin-inline-end:auto;white-space:nowrap}
+.top nav{display:flex;gap:26px}.top nav a{text-decoration:none;font-weight:560;padding:10px 0;background:linear-gradient(var(--ink),var(--ink)) 0 calc(100% - 8px)/0 2px no-repeat;transition:background-size .3s var(--ease)}.top nav a:hover{background-size:100% 2px}
+.top .go{min-height:44px;font-size:16px;padding:0 18px;white-space:nowrap}
+/* hero */
+.hero{background:var(--sun);padding:clamp(26px,4vw,58px) max(5vw,16px) 0;overflow:clip;position:relative}
+.hero .say{display:grid;grid-template-columns:1.35fr 1fr;gap:20px 60px;align-items:end}
+h1{font-size:clamp(46px,7.6vw,104px);line-height:.95;font-weight:720;letter-spacing:-.035em;text-wrap:balance}
+.hero p{font-size:clamp(18px,1.7vw,22px);line-height:1.42;max-width:40ch}.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.file{margin-top:clamp(34px,4.5vw,62px);position:relative}
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-inline:18px;position:relative;z-index:1}
+.tabs button{flex:none;border:0;background:#d99a00;height:50px;padding:0 20px;border-radius:12px 12px 0 0;font-weight:600;transform:translateY(9px);transition:transform .4s var(--ease),background .3s;position:relative;overflow:hidden}
+.tabs button:hover{transform:translateY(4px)}.tabs [aria-selected=true]{background:#fff;transform:none!important}
+.tabs i{position:absolute;inset:0 auto auto 0;height:4px;width:100%;background:var(--ink);transform:scaleX(0);transform-origin:0 0}.tabs [aria-selected=true] i.run{animation:fill 9s linear forwards}@keyframes fill{to{transform:none}}
+.sheet{background:#fff;border-radius:18px 18px 0 0;padding:clamp(18px,2.4vw,34px) clamp(16px,2.6vw,38px) 0;height:clamp(400px,38vw,500px);overflow:hidden;position:relative;box-shadow:0 -12px 40px -22px #6b4a0099}
+.sheet header{display:flex;align-items:baseline;gap:18px;flex-wrap:wrap}.sheet header b{font-size:clamp(26px,2.7vw,38px);font-weight:680;letter-spacing:-.02em;line-height:1.1}.sheet header>span{color:var(--mute)}
+.roll{display:inline-block;overflow:hidden;vertical-align:bottom}.sheet.swap .roll>*{animation:up .6s var(--ease)}.roll>*{display:inline-block}@keyframes up{from{transform:translateY(105%)}}
+.cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:20px;position:relative}
+.col{background:#edf0f3;border-top:4px solid #93a1b0;height:480px;padding:12px;border-radius:3px 3px 0 0}.col.won{border-color:var(--good);background:#e6f3ec}.col h3{font-size:16px;font-weight:620;line-height:1.25;height:42px}
+.card{background:#fff;border-radius:9px;padding:12px 14px;box-shadow:0 1px 2px #17202b26;margin-bottom:10px;line-height:1.32}.card b{display:block;font-weight:620}.card small{font-size:14px;color:var(--mute)}.card em{font-style:normal;font-weight:640;display:block;margin-top:6px}
+.sheet.swap .col .card{animation:deal .65s var(--ease) backwards;animation-delay:calc(var(--n)*55ms)}@keyframes deal{from{transform:translateY(220px) rotate(4deg)}}
+#hot{position:absolute;left:0;top:0;margin:0;background:var(--ink);color:#fff;z-index:3;box-shadow:0 16px 30px -10px #17202b99;will-change:transform}#hot small{color:#c5ced8}
+#stamp{position:absolute;right:12px;bottom:-16px;background:var(--good);color:#fff;font-weight:680;font-size:19px;padding:5px 14px;border-radius:7px;transform:rotate(-7deg) scale(0)}
+.fine{font-size:14px;color:var(--mute)}
+/* trades */
+.trades{background:#fff}.pick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:clamp(24px,4vw,70px);margin-top:46px;align-items:start}
+.names{display:flex;flex-direction:column}.names button{border:0;background:none;text-align:start;padding:7px 0;font-size:clamp(20px,1.95vw,27px);line-height:1.2;font-weight:560;color:#6a7683;transition:color .2s,transform .35s var(--ease);min-height:44px}
+.names button:hover{color:var(--ink)}.names [aria-pressed=true]{color:var(--ink);font-weight:700;transform:translateX(14px)}
+.show{position:sticky;top:96px;border-radius:20px;overflow:hidden;background:var(--desk)}
+.pic{position:relative;height:clamp(230px,27vw,350px);overflow:hidden;background:var(--sun)}.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.pic img:last-child:not(:first-child){animation:wipe .8s var(--ease)}@keyframes wipe{from{clip-path:inset(0 0 0 100%);transform:scale(1.12)}to{clip-path:inset(0);transform:none}}
+.info{padding:clamp(18px,2.2vw,32px)}.info h3{font-size:clamp(26px,2.5vw,36px);line-height:1.1;font-weight:680;letter-spacing:-.015em}.info p{margin-top:10px}.info p b{font-weight:680;background:var(--sun2);padding:1px 7px;border-radius:5px}
+.path{display:flex;flex-wrap:wrap;gap:4px;margin:20px 0 6px;padding:0;list-style:none}.path li{background:#fff;padding:9px 24px 9px 26px;font-weight:580;font-size:16px;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%,12px 50%);animation:slide .5s var(--ease) backwards;animation-delay:calc(var(--n)*70ms)}.path li:first-child{clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%);padding-inline-start:16px}.path li:last-child{background:var(--good);color:#fff}@keyframes slide{from{transform:translateX(-26px)}}
+.info dl{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px 14px;margin:18px 0 0}.info dt{color:var(--mute)}.info dd{margin:0}
+/* story */
+.story{background:var(--ink);color:#fff}.story .lead{color:#c5ced8}.steps{display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1.5fr);gap:clamp(24px,4vw,70px);margin-top:20px}
+.step{min-height:66vh;display:flex;flex-direction:column;justify-content:center;gap:12px}.step h3{font-size:clamp(27px,2.7vw,40px);line-height:1.08;font-weight:660;letter-spacing:-.015em}.step p{color:#c5ced8;max-width:36ch}.step img{display:none;height:auto}
+.glass{position:sticky;top:calc(50vh - 14vw);height:fit-content;aspect-ratio:1700/1062;margin-block:22vh}.glass img{position:absolute;inset:0;width:100%;border-radius:14px;transform-origin:50% 100%;transition:transform .9s var(--ease),clip-path .9s var(--ease);clip-path:inset(100% 0 0 0 round 14px);transform:translateY(60px)}.glass img.on{clip-path:inset(0 round 14px);transform:none}.glass img.was{clip-path:inset(0 round 14px);transform:scale(.94) translateY(-26px)}
+/* film */
+.film{background:var(--sun)}.film .in{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr);gap:clamp(24px,4vw,64px);align-items:center}.film video{width:100%;aspect-ratio:16/9;border-radius:16px;background:var(--ink);box-shadow:0 30px 50px -28px #5b3e00}
+/* phones */
+.phones{background:var(--desk);overflow:clip;padding-bottom:0}.phones .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(24px,4vw,70px)}.fan{display:flex;justify-content:center;gap:clamp(10px,1.6vw,22px);height:clamp(380px,43vw,560px)}
+.fan img{width:31%;height:auto;aspect-ratio:390/844;align-self:start;border-radius:clamp(16px,2vw,28px);border:clamp(4px,.55vw,8px) solid var(--ink);background:#fff}.fan img:nth-child(1){margin-top:70px}.fan img:nth-child(3){margin-top:120px}
+@supports(animation-timeline:view()){@media(prefers-reduced-motion:no-preference){.fan img{animation:rise linear both;animation-timeline:view();animation-range:entry 0% cover 55%}.fan img:nth-child(1){--y:150px}.fan img:nth-child(2){--y:50px}.fan img:nth-child(3){--y:230px}@keyframes rise{from{transform:translateY(var(--y))}}}}
+/* list */
+.has{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:clamp(30px,5vw,90px);margin-top:44px}.has ul{list-style:none;padding:0}.big li{border-top:2px solid var(--ink);padding:16px 0 18px;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.2fr);gap:6px 24px}.big b{font-size:clamp(20px,1.8vw,25px);line-height:1.2;font-weight:650}.big span{color:var(--mute)}
+.not{background:var(--desk);border-radius:20px;padding:clamp(20px,2.4vw,34px);align-self:start}.not h3{font-size:27px;line-height:1.15;font-weight:660}.not li{padding:10px 0;border-top:1px solid #b9c3cd}.not ul{margin-top:16px}
+/* end */
+.end{background:var(--sun);padding-bottom:0;overflow:clip}.end h2{font-size:clamp(42px,7vw,92px);max-width:13ch;line-height:.97}.belt{display:flex;gap:10px;width:max-content;margin:clamp(40px,6vw,80px) 0 0 -5vw;animation:run 70s linear infinite}.belt span{background:#d99a00;padding:14px 24px 16px;border-radius:12px 12px 0 0;font-weight:600;font-size:19px;white-space:nowrap}@keyframes run{to{transform:translateX(-50%)}}
+footer{background:var(--ink);color:#c5ced8;padding:34px max(5vw,16px)}footer .in{display:flex;flex-wrap:wrap;gap:10px 30px;justify-content:space-between}footer a{color:#fff}
+@media(max-width:1000px){.top nav{display:none}.hero .say,.pick,.film .in,.phones .in,.has{grid-template-columns:minmax(0,1fr)}
+.names{flex-direction:row;overflow-x:auto;gap:8px;margin-inline:calc(-1*max(5vw,16px));padding-inline:max(5vw,16px);scrollbar-width:none}.names button{flex:none;font-size:17px;background:var(--desk);border-radius:10px;padding:0 16px;color:var(--ink)}.names [aria-pressed=true]{background:var(--sun);transform:none}.show{position:static}.pick{margin-top:30px}
+.steps{display:block}.glass{display:none}.step{min-height:0;padding-top:44px}.step img{display:block;border-radius:10px;margin-top:10px}.step p{max-width:60ch}}
+@media(max-width:700px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}.col:nth-child(2),.col:nth-child(3){display:none}.sheet{height:430px}.big li{grid-template-columns:minmax(0,1fr)}.info dl{grid-template-columns:minmax(0,1fr);gap:0}.info dd{margin-bottom:10px}.cta .go{flex:1 1 auto}.fan{height:auto;padding-bottom:0;margin-bottom:-60px}}
+@media(prefers-reduced-motion:reduce){*,*:before{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="top"><div class="in"><a class="logo" href="#top"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 7a3 3 0 0 1 3-3h7l3 4h10a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3z" fill="#17202b"/><path d="M16 12l5.500 12h-3.200l-.9-2.200h-2.800l-.9 2.200h-3.200zm0 4.600l-1 2.700h2z" fill="#f2b110"/></svg>Auxora CRM</a>
+<nav aria-label="Page"><a href="#trades">Your business</a><a href="#story">How it works</a><a href="#film">Film</a><a href="#has">What is in it</a></nav><a class="go" data-demo href="#">Open the demo</a></div></div>
+<main id="top">
+<section class="hero"><div class="in"><div class="say"><h1>A CRM that already knows your trade</h1><div><p>A clinic has patients. A builder has site visits. A coaching class has admissions. Pick your business and the words, stages and fields are ready.</p><div class="cta"><a class="go" data-demo href="#">Open the demo</a><a class="go b" href="#film">Watch the film</a></div></div></div>
+<div class="file"><div class="tabs" role="tablist" aria-label="Kinds of business"></div><div class="sheet" role="tabpanel" aria-live="off"><header><b><span class="roll"><span id="dn"></span></span></b><span class="roll"><span id="ds"></span></span></header><div class="cols"></div></div></div></div></section>
+
+<section class="band trades" id="trades"><div class="in"><h2>Twenty trades, set up before you sign in</h2><p class="lead">Choose one to see what it brings. Everything can be changed later in Settings, and any other business can start from a plain setup.</p>
+<div class="pick"><div class="names"></div><div class="show"><div class="pic"></div><div class="info"></div></div></div></div></section>
+
+<section class="band story" id="story"><div class="in"><h2>Follow one enquiry to the money</h2><p class="lead">Real screens, made-up company.</p><div class="steps"><div class="list"></div><div class="glass" aria-hidden="true"></div></div></div></section>
+
+<section class="band film" id="film"><div class="in"><div><h2>See it in one minute</h2><p class="lead">Add an enquiry, drag a booking, then watch the same CRM turn into a school, a clinic, a factory and an NGO. No sound, captions in Hinglish.</p></div><video controls playsinline preload="metadata" poster="screens/film.jpg" src="film.mp4"></video></div></section>
+
+<section class="band phones"><div class="in"><div><h2>The same work, in one hand</h2><p class="lead">Every page fits the phone browser, so a visit gets its note before the next one starts. Each person picks English, Hindi or Marathi.</p><p class="lead">An Android app is being designed. It is not out yet.</p></div><div class="fan"><img src="screens/phone-health-home.jpg" alt="Home of a clinic on a phone, with today's calls and visits" width="780" height="1688"><img src="screens/phone-solar-deal.jpg" alt="A solar installation with its stages and next steps on a phone" width="780" height="1688"><img src="screens/phone-hindi-home.jpg" alt="Home of a real estate office on a phone, in Hindi" width="780" height="1688"></div></div></section>
+
+<section class="band" id="has"><div class="in"><h2>What is in it today</h2><div class="has"><ul class="big">
+<li><b>Enquiries that do not get lost</b><span>Web forms, a score with its reasons, fair sharing between people, a check for doubles.</span></li>
+<li><b>A board for every pipeline</b><span>Drag and drop, warnings when a deal stands still, reasons when one is lost.</span></li>
+<li><b>A plan for the day</b><span>Calls, meetings, tasks, repeats, reminders and a calendar.</span></li>
+<li><b>Reports that explain</b><span>From enquiry to money, by source and by person, with targets.</span></li>
+<li><b>Rights, person by person</b><span>Own, team or all records. A log shows who added, changed and deleted what.</span></li>
+<li><b>Your data in and out</b><span>Excel-ready import and export in every list, and a daily encrypted backup.</span></li></ul>
+<div class="not"><h3>Not in it yet</h3><ul><li>WhatsApp, mail and calls inside the CRM</li><li>Automations and AI</li><li>Quotations and tickets</li><li>Lead ads from Facebook and Google</li><li>Android and iPhone apps</li><li>17 more languages</li></ul></div></div></div></section>
+
+<section class="band end"><div class="in"><h2>Open it and try to break it</h2><p class="lead">The demo runs in your browser with made-up companies. No sign-up, nothing is stored.</p><div class="cta"><a class="go" data-demo href="#">Open the demo</a></div></div><div class="belt" aria-hidden="true"></div></section>
+</main>
+<footer><div class="in"><span>Auxora CRM, by <a href="https://auxorasystems.com">AUXORA Systems</a></span><span>All names, companies and amounts on this page are made up. Photos: Unsplash.</span></div></footer>
+<script src="trades.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
+const still = matchMedia('(prefers-reduced-motion:reduce)').matches, T = window.TRADES, inr = n => '₹' + n.toLocaleString('en-IN'), low = s => s[0].toLowerCase() + s.slice(1)
+$$('[data-demo]').forEach(a => { a.href = window.DEMO; a.target = '_blank'; a.rel = 'noopener' })
+/* hero: one card travels through the stages of each trade */
+const H = ['realestate', 'health', 'education', 'manufacturing', 'travel', 'solar'], S = { realestate: 'Real estate', health: 'Clinic', education: 'Coaching', manufacturing: 'Factory', travel: 'Travel', solar: 'Solar' }
+const P = ['Meera Joshi', 'Dev Khan', 'Anita Rao', 'Harsh Patil', 'Zoya Shah', 'Joseph Mehta', 'Pooja Iyer', 'Imran Sawant'], B = ['Orbit Traders', 'Harbour Group', 'Everline Associates', 'Hilltop Industries', 'Lotus Ventures', 'Prism Group', 'Saffron Traders', 'Vertex Group']
+let at = 0, timer = 0, moves = [], hold = false
+$('.tabs').innerHTML = H.map((k, i) => `<button role="tab" id="t-${k}" data-i="${i}">${S[k]}<i></i></button>`).join('')
+const card = (t, i, n) => `<b>${esc(t.offer[i % t.offer.length])}</b><small>${(t.solo ? P : B)[(i * 3 + n) % 8]}</small><em>${inr(t.price[i % t.offer.length])}</em>`
+const colsOf = t => { const s = t.stages; return [s[0], s[1], s[s.length - 1], t.won] }
+function show(i, auto) {
+  at = i; const t = T[H[i]], c = colsOf(t); moves.forEach(a => a.cancel()); moves = []; clearTimeout(timer)
+  $$('.tabs button').forEach((b, j) => { b.setAttribute('aria-selected', j === i); b.querySelector('i').className = j === i && auto && !still ? 'run' : '' })
+  $('#dn').textContent = t.deals; $('#ds').textContent = `From ${low(t.lead)} to “${low(t.won)}”`
+  $('.cols').innerHTML = c.map((s, j) => `<div class="col${j === c.length - 1 ? ' won' : ''}"><h3>${esc(s)}</h3>${[0, 1, 2].slice(0, 3 - (j > 1)).map(k => `<div class="card" style="--n:${j * 2 + k}">${card(t, j + k * 2 + 1, i)}</div>`).join('')}</div>`).join('') + `<div class="card" id="hot">${card(t, 0, i)}<span id="stamp">${esc(t.won)}</span></div>`
+  const sh = $('.sheet'); sh.classList.remove('swap'); void sh.offsetWidth; sh.classList.add('swap'); travel(); if (auto && !still) timer = setTimeout(() => document.hidden || hold ? show(at, 1) : show((at + 1) % H.length, 1), 9000)
+}
+function travel() {
+  const box = $('.cols').getBoundingClientRect(), cs = $$('.col').filter(c => c.offsetWidth), hot = $('#hot'), w = cs[0].offsetWidth - 24; hot.style.width = w + 'px'
+  const X = cs.map(c => c.getBoundingClientRect().left - box.left + 12), Y = [150, 226, 118, 196].slice(0, cs.length), tr = (i, r = 0, l = 0) => `translate(${X[i]}px,${Y[i] - l}px) rotate(${r}deg)`, n = cs.length
+  if (still) { hot.style.transform = tr(0); return }
+  const k = [{ transform: `translate(${X[0]}px,560px) rotate(8deg)`, offset: 0 }, { transform: tr(0), offset: .1 }]; for (let i = 1; i < n; i++) { const a = .1 + (i - 1) * .6 / (n - 1) + .09, z = a + .11; k.push({ transform: tr(i - 1), offset: a - .02 }, { transform: tr(i - 1, 3, 16), offset: a }, { transform: tr(i, 3, 16), offset: z }, { transform: tr(i), offset: z + .025 }) }
+  k.push({ transform: tr(n - 1), offset: 1 }); moves.push(hot.animate(k, { duration: 8600, easing: 'ease-in-out', fill: 'both' }))
+  moves.push($('#stamp').animate([{ transform: 'rotate(14deg) scale(0)' }, { transform: 'rotate(-9deg) scale(1.35)', offset: .6 }, { transform: 'rotate(-7deg) scale(1)' }], { duration: 480, delay: 6900, fill: 'both', easing: 'ease-out' }))
+}
+$('.tabs').onclick = e => { const b = e.target.closest('button'); if (b) show(+b.dataset.i, 0) }
+$('.tabs').onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { const i = (at + d + H.length) % H.length; show(i, 0); $$('.tabs button')[i].focus() } }
+new IntersectionObserver(e => { hold = !e[0].isIntersecting }).observe($('.file'))
+let ww = innerWidth; addEventListener('resize', () => { if (ww !== innerWidth) { ww = innerWidth; show(at, 1) } }); show(0, 1); document.fonts?.ready.then(() => show(0, 1))
+/* trades */
+$('.names').innerHTML = Object.entries(T).map(([k, t]) => `<button data-k="${k}">${esc(t.name)}</button>`).join('')
+function pick(k) {
+  const t = T[k]; $$('.names button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k)); const im = new Image(); im.src = `photos/${k}.jpg`; im.alt = ''; const pic = $('.pic'); while (pic.children.length > 1) pic.firstChild.remove(); pic.append(im)
+  $('.info').innerHTML = `<h3>${esc(t.name)}</h3><p>You will see <b>${esc(t.leads)}</b> <b>${esc(t.contacts)}</b> and <b>${esc(t.deals)}</b> in the menu${t.solo ? '' : ', with the companies you sell to'}.</p><ul class="path">${[...t.stages, t.won].map((s, i) => `<li style="--n:${i}">${esc(s)}</li>`).join('')}</ul><dl><dt>Its own fields</dt><dd>${t.fields.map(esc).join(', ')}</dd><dt>Usual next steps</dt><dd>${t.steps.map(esc).join(', ')}</dd></dl>`
+}
+$('.names').onclick = e => { const b = e.target.closest('button'); if (b) pick(b.dataset.k) }; pick('realestate')
+/* story */
+const ST = [['web-realestate-home', 'The morning starts with a list', 'What was won, what is open, and the calls and visits due today. New enquiries nobody has touched wait right beside it.'], ['web-realestate-calendar', 'No promise is forgotten', 'Site visits, price sheets and call-backs stand in order. Late ones turn red until somebody does them.'], ['web-realestate-deals', 'Drag it to the next stage', 'Every booking is a card. If one stands too long, or has no next step, the card says so.'], ['web-realestate-deal', 'The whole story on one page', 'Unit, carpet area, loan status, notes, files and each step so far, for the next person who picks up the phone.'], ['web-realestate-reports', 'Know why you win', 'See which source brings money, where enquiries drop out and what lost the rest.']]
+$('.list').innerHTML = ST.map((s, i) => `<div class="step" data-i="${i}"><h3>${s[1]}</h3><p>${s[2]}</p><img loading="lazy" src="screens/${s[0]}.jpg" alt="${s[1]}" width="1700" height="1062"></div>`).join('')
+$('.glass').innerHTML = ST.map((s, i) => `<img src="screens/${s[0]}.jpg" alt="" class="${i ? '' : 'on'}">`).join('')
+const gi = $$('.glass img'), so = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { const n = +e.target.dataset.i; gi.forEach((g, j) => { g.className = j < n ? 'was' : j === n ? 'on' : '' }) } }), { rootMargin: '-48% 0px -48% 0px' }); $$('.step').forEach(s => so.observe(s))
+const names = Object.values(T).map(t => `<span>${esc(t.name)}</span>`).join(''); $('.belt').innerHTML = names + names
+}
+</script>
+</body>
+</html>

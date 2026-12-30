@@ -139,9 +139,16 @@ function fields_of(string $m): array
     $k = org_id() . $m;
     if (isset($c[$k])) return $c[$k];
     $f = mod($m)['fields'];
+    $own = [];
     foreach (rows('SELECT * FROM fields WHERE org_id=? AND module=? ORDER BY pos, id', [org_id(), $m]) as $r) {
-        $f['x_' . $r['name']] = [$r['label'], $r['type'], ['own' => 1, 'req' => (int) $r['required'], 'opts' => unjs($r['options']), 'max' => 500]];
+        $own['x_' . $r['name']] = [$r['label'], $r['type'], ['own' => 1] + (str_starts_with($r['name'], 'i_') && !$own ? ['show' => 1] : []) + ['req' => (int) $r['required'], 'opts' => unjs($r['options']), 'max' => 500]];
     }
+    // What the trade asks comes right after the amount, before the general fields.
+    $at = in_array($m, ['leads', 'deals'], true) ? array_search('value', array_keys($f), true) + 1 : count($f);
+    $f = array_slice($f, 0, $at, true) + $own + array_slice($f, $at, null, true);
+    // Customers are people here: what is about their company stays out of the way, the data stays where it is.
+    if (!has_companies()) foreach (['leads' => ['company', 'title', 'industry', 'website'], 'contacts' => ['company_id', 'title', 'reports_to'], 'deals' => ['company_id']][$m] ?? [] as $x) $f[$x][2] = ['hide' => 1] + $f[$x][2];
+    if ($m === 'deals' && !has_companies()) $f['contact_id'][2]['show'] = 1;
     return $c[$k] = $f;
 }
 
