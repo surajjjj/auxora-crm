@@ -22,7 +22,7 @@ h2{font-size:clamp(34px,4.6vw,60px);line-height:1.04;font-weight:680;letter-spac
 .top{position:sticky;top:0;z-index:20;background:var(--sun);padding:10px max(5vw,16px)}.top .in{display:flex;align-items:center;gap:30px}
 .logo{display:flex;align-items:center;gap:10px;font-weight:720;font-size:21px;text-decoration:none;margin-inline-end:auto;white-space:nowrap}
 .top nav{display:flex;gap:26px}.top nav a{text-decoration:none;font-weight:560;padding:10px 0;background:linear-gradient(var(--ink),var(--ink)) 0 calc(100% - 8px)/0 2px no-repeat;transition:background-size .3s var(--ease)}.top nav a:hover{background-size:100% 2px}
-.top .go{min-height:44px;font-size:16px;padding:0 18px;white-space:nowrap}
+.in-link{font-weight:560;padding:12px 0;text-decoration:none;white-space:nowrap}[hidden]{display:none!important}.top .go{min-height:44px;font-size:16px;padding:0 18px;white-space:nowrap}
 /* hero */
 .hero{background:var(--sun);padding:clamp(26px,4vw,58px) max(5vw,16px) 0;overflow:clip;position:relative}
 .hero .say{display:grid;grid-template-columns:1.35fr 1fr;gap:20px 60px;align-items:end}
@@ -77,9 +77,9 @@ footer{background:var(--ink);color:#c5ced8;padding:34px max(5vw,16px)}footer .in
 </head>
 <body>
 <div class="top"><div class="in"><a class="logo" href="#top"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 7a3 3 0 0 1 3-3h7l3 4h10a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3z" fill="#17202b"/><path d="M16 12l5.500 12h-3.200l-.9-2.200h-2.800l-.9 2.200h-3.200zm0 4.600l-1 2.700h2z" fill="#f2b110"/></svg>Auxora CRM</a>
-<nav aria-label="Page"><a href="#trades">Your business</a><a href="#story">How it works</a><a href="#film">Film</a><a href="#has">What is in it</a></nav><a class="go" data-demo href="#">Open the demo</a></div></div>
+<nav aria-label="Page"><a href="#trades">Your business</a><a href="#story">How it works</a><a href="#film">Film</a><a href="#has">What is in it</a></nav><a class="in-link" data-live="app" hidden>Sign in</a><a class="go" data-demo href="#">Open the demo</a></div></div>
 <main id="top">
-<section class="hero"><div class="in"><div class="say"><h1>A CRM that already knows your trade</h1><div><p>A clinic has patients. A builder has site visits. A coaching class has admissions. Pick your business and the words, stages and fields are ready.</p><div class="cta"><a class="go" data-demo href="#">Open the demo</a><a class="go b" href="#film">Watch the film</a></div></div></div>
+<section class="hero"><div class="in"><div class="say"><h1>A CRM that already knows your trade</h1><div><p>A clinic has patients. A builder has site visits. A coaching class has admissions. Pick your business and the words, stages and fields are ready.</p><div class="cta"><a class="go" data-live="signup" hidden>Try it free for 14 days</a><a class="go" data-demo href="#">Open the demo</a><a class="go b" href="#film">Watch the film</a></div></div></div>
 <div class="file"><div class="tabs" role="tablist" aria-label="Kinds of business"></div><div class="sheet" role="tabpanel" aria-live="off"><header><b><span class="roll"><span id="dn"></span></span></b><span class="roll"><span id="ds"></span></span></header><div class="cols"></div></div></div></div></section>
 
 <section class="band trades" id="trades"><div class="in"><h2>Twenty trades, set up before you sign in</h2><p class="lead">Choose one to see what it brings. Everything can be changed later in Settings, and any other business can start from a plain setup.</p>
@@ -100,7 +100,7 @@ footer{background:var(--ink);color:#c5ced8;padding:34px max(5vw,16px)}footer .in
 <li><b>Your data in and out</b><span>Excel-ready import and export in every list, and a daily encrypted backup.</span></li></ul>
 <div class="not"><h3>Not in it yet</h3><ul><li>WhatsApp, mail and calls inside the CRM</li><li>Automations and AI</li><li>Quotations and tickets</li><li>Lead ads from Facebook and Google</li><li>Android and iPhone apps</li><li>17 more languages</li></ul></div></div></div></section>
 
-<section class="band end"><div class="in"><h2>Open it and try to break it</h2><p class="lead">The demo runs in your browser with made-up companies. No sign-up, nothing is stored.</p><div class="cta"><a class="go" data-demo href="#">Open the demo</a></div></div><div class="belt" aria-hidden="true"></div></section>
+<section class="band end"><div class="in"><h2>Open it and try to break it</h2><p class="lead">The demo runs in your browser with made-up companies. No sign-up, nothing is stored.</p><div class="cta"><a class="go" data-live="signup" hidden>Try it free for 14 days</a><a class="go" data-demo href="#">Open the demo</a></div></div><div class="belt" aria-hidden="true"></div></section>
 </main>
 <footer><div class="in"><span>Auxora CRM, by <a href="https://auxorasystems.com">AUXORA Systems</a></span><span>All names, companies and amounts on this page are made up. Photos: Unsplash.</span></div></footer>
 <script src="trades.js"></script>
@@ -109,6 +109,8 @@ footer{background:var(--ink);color:#c5ced8;padding:34px max(5vw,16px)}footer .in
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 const still = matchMedia('(prefers-reduced-motion:reduce)').matches, T = window.TRADES, inr = n => '₹' + n.toLocaleString('en-IN'), low = s => s[0].toLowerCase() + s.slice(1)
 $$('[data-demo]').forEach(a => { a.href = window.DEMO; a.target = '_blank'; a.rel = 'noopener' })
+/* on the live address: sign in, and the trial only while the server really takes sign-ups */
+if (window.LIVE) { const on = (k, h) => $$(`[data-live=${k}]`).forEach(a => { a.href = h; a.hidden = false }); on('app', '/app'); fetch('/api/me', { method: 'POST', headers: { 'X-CRM': '1', 'Content-Type': 'application/json' }, body: '{}' }).then(r => r.json()).then(r => { if (r.signup) on('signup', '/app#/signup') }).catch(() => {}) }
 /* hero: one card travels through the stages of each trade */
 const H = ['realestate', 'health', 'education', 'manufacturing', 'travel', 'solar'], S = { realestate: 'Real estate', health: 'Clinic', education: 'Coaching', manufacturing: 'Factory', travel: 'Travel', solar: 'Solar' }
 const P = ['Meera Joshi', 'Dev Khan', 'Anita Rao', 'Harsh Patil', 'Zoya Shah', 'Joseph Mehta', 'Pooja Iyer', 'Imran Sawant'], B = ['Orbit Traders', 'Harbour Group', 'Everline Associates', 'Hilltop Industries', 'Lotus Ventures', 'Prism Group', 'Saffron Traders', 'Vertex Group']
@@ -138,14 +140,14 @@ let ww = innerWidth; addEventListener('resize', () => { if (ww !== innerWidth) {
 /* trades */
 $('.names').innerHTML = Object.entries(T).map(([k, t]) => `<button data-k="${k}">${esc(t.name)}</button>`).join('')
 function pick(k) {
-  const t = T[k]; $$('.names button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k)); const im = new Image(); im.src = `photos/${k}.jpg`; im.alt = ''; const pic = $('.pic'); while (pic.children.length > 1) pic.firstChild.remove(); pic.append(im)
+  const t = T[k]; $$('.names button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k)); const im = new Image(); im.src = `${window.AT || ''}photos/${k}.jpg`; im.alt = ''; const pic = $('.pic'); while (pic.children.length > 1) pic.firstChild.remove(); pic.append(im)
   $('.info').innerHTML = `<h3>${esc(t.name)}</h3><p>You will see <b>${esc(t.leads)}</b> <b>${esc(t.contacts)}</b> and <b>${esc(t.deals)}</b> in the menu${t.solo ? '' : ', with the companies you sell to'}.</p><ul class="path">${[...t.stages, t.won].map((s, i) => `<li style="--n:${i}">${esc(s)}</li>`).join('')}</ul><dl><dt>Its own fields</dt><dd>${t.fields.map(esc).join(', ')}</dd><dt>Usual next steps</dt><dd>${t.steps.map(esc).join(', ')}</dd></dl>`
 }
 $('.names').onclick = e => { const b = e.target.closest('button'); if (b) pick(b.dataset.k) }; pick('realestate')
 /* story */
 const ST = [['web-realestate-home', 'The morning starts with a list', 'What was won, what is open, and the calls and visits due today. New enquiries nobody has touched wait right beside it.'], ['web-realestate-calendar', 'No promise is forgotten', 'Site visits, price sheets and call-backs stand in order. Late ones turn red until somebody does them.'], ['web-realestate-deals', 'Drag it to the next stage', 'Every booking is a card. If one stands too long, or has no next step, the card says so.'], ['web-realestate-deal', 'The whole story on one page', 'Unit, carpet area, loan status, notes, files and each step so far, for the next person who picks up the phone.'], ['web-realestate-reports', 'Know why you win', 'See which source brings money, where enquiries drop out and what lost the rest.']]
-$('.list').innerHTML = ST.map((s, i) => `<div class="step" data-i="${i}"><h3>${s[1]}</h3><p>${s[2]}</p><img loading="lazy" src="screens/${s[0]}.jpg" alt="${s[1]}" width="1700" height="1062"></div>`).join('')
-$('.glass').innerHTML = ST.map((s, i) => `<img src="screens/${s[0]}.jpg" alt="" class="${i ? '' : 'on'}">`).join('')
+$('.list').innerHTML = ST.map((s, i) => `<div class="step" data-i="${i}"><h3>${s[1]}</h3><p>${s[2]}</p><img loading="lazy" src="${window.AT || ''}screens/${s[0]}.jpg" alt="${s[1]}" width="1700" height="1062"></div>`).join('')
+$('.glass').innerHTML = ST.map((s, i) => `<img src="${window.AT || ''}screens/${s[0]}.jpg" alt="" class="${i ? '' : 'on'}">`).join('')
 const gi = $$('.glass img'), so = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { const n = +e.target.dataset.i; gi.forEach((g, j) => { g.className = j < n ? 'was' : j === n ? 'on' : '' }) } }), { rootMargin: '-48% 0px -48% 0px' }); $$('.step').forEach(s => so.observe(s))
 const names = Object.values(T).map(t => `<span>${esc(t.name)}</span>`).join(''); $('.belt').innerHTML = names + names
 }

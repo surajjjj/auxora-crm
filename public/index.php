@@ -60,6 +60,17 @@ if (preg_match('~^/api/([a-z_]+)$~', $path, $m)) {
 
 if (str_starts_with($path, '/api/') || str_starts_with($path, '/assets/')) { http_response_code(404); exit; }
 
+// Landing page and browser demo: only on Auxora's own address. A bought copy opens the program at once.
+if ($path === '/demo' && is_dir(__DIR__ . '/demo')) { header('Location: /demo/'); exit; }
+$plain = $path === '/demo/' ? 'demo' : ($path === '/' && cfg('landing') && !isset($_COOKIE['crm']) ? 'site' : '');
+if ($plain && is_file(__DIR__ . "/$plain/index.html")) {
+    header("Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'");
+    header('Content-Type: text/html; charset=utf-8');
+    header('Cache-Control: no-cache');
+    readfile(__DIR__ . "/$plain/index.html");
+    exit;
+}
+
 header("Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'");
 header('Content-Type: text/html; charset=utf-8');
 header('Cache-Control: no-cache');

@@ -6,8 +6,16 @@ function mail_conf(): ?array
 {
     $o = unjs($GLOBALS['ORG']['settings'] ?? null)['mail'] ?? null;
     if ($o && !empty($o['host'])) return ['pass' => unseal($o['pass'] ?? '')] + $o;
+    return server_mail();
+}
+
+/** Auxora's own mail account, for codes and plan reminders: from config.php, else the one the first company (Auxora itself) set in its Settings. */
+function server_mail(): ?array
+{
     $c = cfg('mail');
-    return is_array($c) && !empty($c['host']) ? $c : null;
+    if (is_array($c) && !empty($c['host'])) return $c;
+    $o = unjs(val('SELECT settings FROM orgs WHERE id=1') ?: null)['mail'] ?? null;
+    return $o && !empty($o['host']) ? ['pass' => unseal($o['pass'] ?? '')] + $o : null;
 }
 
 /** Stops a mail server setting from reaching machines inside our own network. */

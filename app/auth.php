@@ -141,6 +141,13 @@ function c_reset(array $in): array
 
 /* ---------- sign-up (rent edition) ---------- */
 
+/** Nobody has an account yet, and this browser holds the key from config.php (setup_key), so no stranger can take the first one. */
+function first_account(): bool
+{
+    $k = (string) cfg('setup_key', '');
+    return !val('SELECT id FROM orgs LIMIT 1') && ($k === '' || hash_equals($k, (string) ($_COOKIE['setup'] ?? '')));
+}
+
 function c_signup(array $in): array
 {
     if (cfg('demo') || cfg('signup') === false) fail(L('Sign-up is closed here.'), 403);
@@ -154,8 +161,13 @@ function c_signup(array $in): array
     $d['pass'] = good_pass((string) ($in['password'] ?? ''));
     if (val('SELECT id FROM users WHERE email=?', [$d['email']])) fail(L('This email already has a login. Sign in or reset the password.'), 422, [], ['field' => 'email']);
     if (mail_conf()) return ['step' => 'code', 'ticket' => send_code('signup', $d['email'], null, $d, L('Confirm your email'), L('Use this code to open your Auxora CRM account.'))];
-    if (!cfg('dev')) fail(L('Sign-up needs a mail account on this server. Please contact support.'));
-    return ['step' => 'in'] + open_session(make_org($d));
+    $own = first_account(); // the first account is Auxora's own: 5 years, every trade, and its mail account serves the sign-ups
+    if (!cfg('dev') && !$own) fail(L('Sign-up needs a mail account on this server. Please contact support.'));
+    $uid = make_org($d);
+    if ($own && !cfg('dev')) q('UPDATE orgs SET paid_until=? WHERE id=1', [gmdate('Y-m-d H:i:s', strtotime('+5 years'))]);
+    $r = open_session($uid);
+    if ($own && !cfg('dev')) save_org_set(['kinds' => array_keys(industries())]);
+    return ['step' => 'in'] + $r;
 }
 function c_signup_code(array $in): array
 {

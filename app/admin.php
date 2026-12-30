@@ -5,7 +5,7 @@ declare(strict_types=1);
 /** First call of every screen and of the phone app: who am I, what may I do, what exists. */
 function c_me(array $in): array
 {
-    $out = ['version' => VERSION, 'langs' => langs_ready(), 'lang' => lang(), 'demo' => (bool) cfg('demo'), 'industries' => array_map(fn($x) => $x['name'], kinds_open()), 'signup' => !cfg('demo') && cfg('signup') !== false, 'me' => null];
+    $out = ['version' => VERSION, 'langs' => langs_ready(), 'lang' => lang(), 'demo' => (bool) cfg('demo'), 'industries' => array_map(fn($x) => $x['name'], kinds_open()), 'signup' => !cfg('demo') && cfg('signup') !== false && (cfg('dev') || server_mail() || first_account()), 'me' => null];
     if (empty($GLOBALS['ME'])) return $out;
     $u = $GLOBALS['ME'];
     $o = $GLOBALS['ORG'];
@@ -178,7 +178,7 @@ function c_user_save(array $in): array
     audit('person_added', 'people', $id, $n);
     $sent = false;
     if ($mail) try {
-        send_mail($e, t('Your login for {org}', ['org' => $GLOBALS['ORG']['name']]), letter(t('Hello {name}', ['name' => $n]), [t('{who} made a login for you in Auxora CRM.', ['who' => $GLOBALS['ME']['name']]), t('Your login email is {email}. Press the button, choose "Forgot password" and set your own password.', ['email' => $e])], [t('Open Auxora CRM'), base_url() . '/#/forgot']));
+        send_mail($e, t('Your login for {org}', ['org' => $GLOBALS['ORG']['name']]), letter(t('Hello {name}', ['name' => $n]), [t('{who} made a login for you in Auxora CRM.', ['who' => $GLOBALS['ME']['name']]), t('Your login email is {email}. Press the button, choose "Forgot password" and set your own password.', ['email' => $e])], [t('Open Auxora CRM'), base_url() . '/app' . '/#/forgot']));
         $sent = true;
     } catch (ApiError) {}
     return ['id' => $id, 'mailed' => $sent];
