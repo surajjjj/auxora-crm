@@ -25,3 +25,20 @@ if (!cfg('demo') && ($mail = server_mail())) foreach (rows('SELECT * FROM orgs')
         ins('mails', ['org_id' => $o['id'], 'kind' => 'plan', 'ref' => $ref, 'at' => now()]);
     } catch (Throwable $e) { error_log('plan mail: ' . $e->getMessage()); }
 }
+
+// Auxora's own address: the public demo databases are made at the first run and again every night (20:00 UTC, 1:30 in India).
+if (cfg('landing') && is_file(ROOT . '/bin/demo.php')) foreach (array_keys(industries()) as $k) {
+    $to = STORE . "/demo/$k";
+    if (is_file("$to/config.php") && !(gmdate('G') === '20' && filemtime("$to/config.php") < time() - 7200)) continue;
+    $new = STORE . '/demo/.new-' . $k . '-' . bin2hex(random_bytes(4));
+    mkdir($new, 0750, true);
+    exec('CRM_STORAGE=' . escapeshellarg($new) . ' ' . escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg(ROOT . '/bin/demo.php') . ' ' . $k . ' 2>&1', $say, $bad);
+    if ($bad) { echo "demo $k failed: ", end($say), "\n"; continue; }
+    file_put_contents("$new/config.php", "<?php return ['demo' => true];\n");
+    $old = STORE . '/demo/.old-' . $k . '-' . bin2hex(random_bytes(4));
+    if (is_dir($to)) rename($to, $old);
+    rename($new, $to);
+    foreach (glob("$old/{crm.sqlite*,config.php,app.key}", GLOB_BRACE) ?: [] as $f) unlink($f); // only yesterday's demo
+    if (is_dir($old)) @rmdir($old);
+    echo "demo $k\n";
+}

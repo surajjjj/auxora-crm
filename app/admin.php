@@ -6,6 +6,7 @@ declare(strict_types=1);
 function c_me(array $in): array
 {
     $out = ['version' => VERSION, 'langs' => langs_ready(), 'lang' => lang(), 'demo' => (bool) cfg('demo'), 'industries' => array_map(fn($x) => $x['name'], kinds_open()), 'signup' => !cfg('demo') && cfg('signup') !== false && (cfg('dev') || server_mail() || first_account()), 'me' => null];
+    if (!cfg('demo') && ($d = glob(STORE . '/demo/*/config.php'))) $out['demos'] = array_intersect_key(array_map(fn($x) => $x['name'], industries()), array_flip(array_map(fn($f) => basename(dirname($f)), $d)));
     if (empty($GLOBALS['ME'])) return $out;
     $u = $GLOBALS['ME'];
     $o = $GLOBALS['ORG'];

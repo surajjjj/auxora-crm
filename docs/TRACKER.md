@@ -35,5 +35,5 @@ Honest state of every part of the spec. **Done** = built, connected and tested w
 | Apps page, Control, licence, Market | Not started | Base code is read on the server after the upload |
 
 ## Tests
-`node tests/api.mjs sqlite` and `… mysql`: 160 of 160 each (tenant isolation, rights, money sums, trial end, backup and restore included). `node tests/ui.mjs <base>`: 45 of 45, computer and phone size, Chromium. `node tests/demo.mjs <base>`: 168 of 168, every trade. `node tests/landing.mjs <base> <out>`: four widths, no errors, no sideways scroll.
+`node tests/api.mjs sqlite` and `… mysql`: 161 of 161 each (tenant isolation, rights, money sums, trial end, backup and restore included). `node tests/ui.mjs <base>`: 45 of 45, computer and phone size, Chromium. `node tests/demo.mjs <base>`: 168 of 168, every trade. `node tests/landing.mjs <base> <out>`: four widths, no errors, no sideways scroll.
 **Not tested:** a live server, a real mail account, Safari and Firefox, a real phone, many users at once, translations read by a second person.

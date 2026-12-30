@@ -31,6 +31,12 @@ Texts such as field labels, list choices and notice texts arrive as English phra
 
 Codes: 6 digits, 10 minutes, 5 tries. Passwords: 10 characters or more with a letter and a number.
 
+## Public demo server (phone app)
+Live address `https://crm.auxorasystems.com`. `me` without a login holds `demos` `{key: name}`: the business types with a demo database. For each, the base address is `https://crm.auxorasystems.com/demo/<key>` and every call is `<base>/api/<name>` as usual, on its own made-up data.
+- `demo_login {role: "owner"|"manager"|"sales"|"viewer"}` with `X-CRM-App: android` answers like `login`: `step:"in"`, `token`. No email or password.
+- `me.demo` is true there. Records can be added and changed; files, import, people, mail and passwords are switched off (403). 300 writes in 15 minutes for each internet address, then 429.
+- Everything is made new every night about 1:30 India time. Old tokens then answer 401: call `demo_login` again and throw the local copy away.
+
 ## First calls after login
 `me` → `me` (id, name, role, owner, two_step, prefs), `org` (name, currency, tz, `open`, `trial`, `ends`, brand), `modules`, `areas`, `lists`, `pipelines` with `stages`, `users`, `views`, `unread`, `langs`, `lang`, `version`. Without a login `me` is null.
 

@@ -308,7 +308,11 @@ function save_rec(string $m, array $in, ?array $old = null, bool $quiet = false)
             put($m, $id, $set + ['rev' => $old['rev'] + 1]);
             if ($changes) audit('change', $m, $id, (string) ($set['name'] ?? $set['subject'] ?? $old['name'] ?? $old['subject'] ?? ''), $changes);
         } else {
-            if (empty($set['owner_id'])) $set['owner_id'] = $m === 'leads' ? (next_owner() ?? $me) : $me;
+            if (empty($set['owner_id'])) {
+                // The sharing rules may not hand a lead to somebody whose records this person cannot see.
+                $to = $m === 'leads' ? (next_owner() ?? $me) : $me;
+                $set['owner_id'] = !$me || $to === $me || scope($m) === 'all' || (scope($m) === 'team' && in_array((int) $to, team_ids(), true)) ? $to : $me;
+            }
             $id = add($m, $set + ['created_by' => $me, 'created_at' => now()]);
             if ($m === 'deals') add('deal_moves', ['deal_id' => $id, 'to_id' => $set['stage_id'], 'user_id' => $me, 'value' => $set['value'] ?? 0, 'at' => now()]);
             audit('add', $m, $id, (string) ($set['name'] ?? $set['subject'] ?? ''));
@@ -467,6 +471,7 @@ const FILE_TYPES = ['pdf', 'png', 'jpg', 'jpeg', 'webp', 'gif', 'heic', 'doc', '
 
 function c_file_add(array $in): array
 {
+    if (cfg('demo')) fail(L('This is switched off in the demo.'), 403);
     $m = (string) ($_POST['module'] ?? '');
     $r = rec($m, $_POST['record_id'] ?? 0, 'edit');
     $f = $_FILES['file'] ?? null;

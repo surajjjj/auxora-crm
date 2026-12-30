@@ -94,6 +94,15 @@ function c_login(array $in): array
     }
     return ['step' => 'in'] + open_session((int) $u['id']);
 }
+/** One tap into the public demo, for the phone app. The demo is filled again every night. */
+function c_demo_login(array $in): array
+{
+    if (!cfg('demo')) fail(L('This page does not exist.'), 404);
+    if (($_SERVER['HTTP_X_CRM_APP'] ?? '') === '') fail(L('This page does not exist.'), 404);
+    throttle('demo-ip:' . ip(), 60, 900);
+    $who = ['owner' => 'owner', 'manager' => 'manager', 'sales' => 'arjun', 'viewer' => 'viewer'][$in['role'] ?? 'owner'] ?? fail(L('Choose from the list.'));
+    return ['step' => 'in'] + open_session((int) val('SELECT id FROM users WHERE email=?', ["$who@kestrel.example"]));
+}
 function c_login_code(array $in): array
 {
     throttle('code-ip:' . ip(), 30, 900);

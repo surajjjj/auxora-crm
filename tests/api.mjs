@@ -204,6 +204,11 @@ try {
   ok('mia cannot add people', (await mia.call('user_save', { name: 'z', email: 'z@z.example', role_id: role('Viewer'), active: 1, password: 'person-pass-1' })).status_code === 403)
   await a.call('user_save', { id: mgr.id, name: 'Mia', email: 'mia@alpha.example', role_id: role('Sales manager'), active: 1, perms: { leads: { acts: ['see', 'edit'], scope: 'team' }, people: { acts: ['see', 'edit'] } } })
   ok('own rights replace role', (await mia.call('list', { module: 'deals' })).status_code === 403)
+  { // sharing rules on, and a person who sees only the own records adds a lead
+    await a.call('settings_save', { part: 'assign', data: { mode: 'turn', users: [(await a.call('me')).me.id] } })
+    await a.call('user_save', { id: mgr.id, name: 'Mia', email: 'mia@alpha.example', role_id: role('Sales manager'), active: 1, perms: { leads: { acts: ['see', 'add', 'edit'], scope: 'own' } } }); const r = await mia.call('save', { module: 'leads', data: { name: 'Mine Alone' } }); ok('own lead stays with the person', r.ok && r.row.owner_id == mgr.id, r); await a.call('delete', { module: 'leads', ids: [r.id] })
+    await a.call('settings_save', { part: 'assign', data: { mode: 'off', users: [] } }); await a.call('user_save', { id: mgr.id, name: 'Mia', email: 'mia@alpha.example', role_id: role('Sales manager'), active: 1, perms: { leads: { acts: ['see', 'edit'], scope: 'team' }, people: { acts: ['see', 'edit'] } } })
+  }
   { // a person who sees only the team: records handed away are gone, a change of rights starts again
     let c = '', r; const seen = new Set(); do { r = await mia.call('changes', { since: c, per: 50 }); (r.rows.leads || []).forEach(q => seen.add(q.id)); c = r.cursor } while (r.more)
     ok('changes: only what the rights show', seen.size === (await mia.call('list', { module: 'leads', per: 200 })).total && !r.rows.deals, [seen.size, Object.keys(r.rows)])

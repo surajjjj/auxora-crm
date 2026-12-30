@@ -200,6 +200,7 @@ function importable(string $m): array
 /** Step 1: upload. Gives the headings, a few lines and a first guess of what goes where. */
 function c_import_read(): array
 {
+    if (cfg('demo')) fail(L('This is switched off in the demo.'), 403);
     $m = (string) ($_POST['module'] ?? '');
     mod($m);
     need($m, 'add');

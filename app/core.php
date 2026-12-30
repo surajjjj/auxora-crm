@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 const VERSION = '0.1.0';
 define('ROOT', dirname(__DIR__));
-define('STORE', rtrim(getenv('CRM_STORAGE') ?: ROOT . '/storage', '/'));
+// Demo server for the phone app: /demo/<business type>/api/… works on its own small database, never on the real one.
+define('DEMO_KIND', PHP_SAPI !== 'cli' && preg_match('~^/demo/([a-z]+)/api/~', $_SERVER['REQUEST_URI'] ?? '', $m) ? $m[1] : '');
+define('STORE', rtrim(getenv('CRM_STORAGE') ?: ROOT . '/storage', '/') . (DEMO_KIND ? '/demo/' . DEMO_KIND : ''));
+if (DEMO_KIND && !is_file(STORE . '/config.php')) { http_response_code(404); exit; }
 date_default_timezone_set('UTC');
 mb_internal_encoding('UTF-8');
 

@@ -4,8 +4,9 @@ declare(strict_types=1);
 $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
 if (PHP_SAPI === 'cli-server' && $path !== '/' && is_file(__DIR__ . $path)) return false;
 require __DIR__ . '/../app/boot.php';
+if (DEMO_KIND) $path = substr($path, strlen('/demo/' . DEMO_KIND));
 
-const OPEN_API = ['me', 'words', 'login', 'login_code', 'logout', 'forgot', 'reset', 'signup', 'signup_code', 'form_submit'];
+const OPEN_API = ['me', 'words', 'login', 'login_code', 'demo_login', 'logout', 'forgot', 'reset', 'signup', 'signup_code', 'form_submit'];
 // Still allowed when the trial or plan is over: reading, printing, downloading and the person's own login.
 const READ_API = ['me', 'words', 'logout', 'changes', 'list', 'get', 'timeline', 'search', 'pick', 'board', 'calendar', 'dashboard', 'reports', 'log', 'people', 'settings', 'notices', 'sessions', 'session_end', 'prefs', 'profile', 'password', 'two_step', 'view_save', 'view_delete'];
 
@@ -44,6 +45,7 @@ if (preg_match('~^/api/([a-z_]+)$~', $path, $m)) {
             if (!in_array($name, READ_API, true) && !($looks && !isset($in0['amounts']) && !isset($in0['set'])) && !org_open()) fail(L('Your plan has ended. You can still read, print and download everything.'), 402);
         }
         $in = str_starts_with($_SERVER['CONTENT_TYPE'] ?? '', 'multipart/') ? [] : unjs((string) file_get_contents('php://input'));
+        if (cfg('demo') && !in_array($name, READ_API, true) && !in_array($name, OPEN_API, true)) throttle('demo-write:' . ip(), 300, 900);
         $rid = (string) ($_SERVER['HTTP_X_REQUEST_ID'] ?? '');
         $run = fn() => ("c_$name")($in);
         $r = ['ok' => true] + (in_array($name, ONCE_API, true) && preg_match('/^[A-Za-z0-9-]{16,64}$/', $rid) ? once($name, $rid, $run) : $run());
