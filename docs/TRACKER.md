@@ -32,7 +32,7 @@ Honest state of every part of the spec. **Done** = built, connected and tested w
 | 17 White label | Part | Logo, colour, corners. Missing: own domain, reseller |
 | Clickable demo, film, landing page | Part | Demo of 21 made-up companies runs in the browser (`demo/`). 58 second film, silent, Hinglish captions. Landing page in English (`landing/`). Missing: voice, other languages |
 | Live server | Part | crm.auxorasystems.com: DNS, SSL, database and cron are ready, files wait for the upload |
-| Apps page, Control, licence, Market | Part | Control connector (`app/control.php`), licence and sale edition (`sell/`, `build/sell.py`) and Market package (`build/market.py`) built and tested against made-up servers with the same protocol. Whether they are switched on is in the project notes |
+| Apps page, Control, licence, Market | Done | Connected to Control; page on apps.auxorasystems.com; on sale on Auxora Market since 30 Dec 2026. Not tried with a real purchase or a real licence key |
 
 ## Tests
 `node tests/api.mjs sqlite` and `… mysql`: 161 of 161 each (tenant isolation, rights, money sums, trial end, backup and restore included). `node tests/ui.mjs <base>`: 45 of 45, computer and phone size, Chromium. `node tests/demo.mjs <base>`: 168 of 168, every trade. `node tests/landing.mjs <base> <out>`: four widths, no errors, no sideways scroll.
