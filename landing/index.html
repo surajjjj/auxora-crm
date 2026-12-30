@@ -22,6 +22,7 @@ h2{font-size:clamp(34px,4.6vw,60px);line-height:1.04;font-weight:680;letter-spac
 .top{position:sticky;top:0;z-index:20;background:var(--sun);padding:10px max(5vw,16px)}.top .in{display:flex;align-items:center;gap:30px}
 .logo{display:flex;align-items:center;gap:10px;font-weight:720;font-size:21px;text-decoration:none;margin-inline-end:auto;white-space:nowrap}
 .top nav{display:flex;gap:26px}.top nav a{text-decoration:none;font-weight:560;padding:10px 0;background:linear-gradient(var(--ink),var(--ink)) 0 calc(100% - 8px)/0 2px no-repeat;transition:background-size .3s var(--ease)}.top nav a:hover{background-size:100% 2px}
+.logo svg{flex:none}
 .in-link{font-weight:560;padding:12px 0;text-decoration:none;white-space:nowrap}[hidden]{display:none!important}.top .go{min-height:44px;font-size:16px;padding:0 18px;white-space:nowrap}
 /* hero */
 .hero{background:var(--sun);padding:clamp(26px,4vw,58px) max(5vw,16px) 0;overflow:clip;position:relative}
@@ -75,6 +76,7 @@ footer{background:var(--ink);color:#c5ced8;padding:34px max(5vw,16px)}footer .in
 .steps{display:block}.glass{display:none}.step{min-height:0;padding-top:44px}.step img{display:block;border-radius:10px;margin-top:10px}.step p{max-width:60ch}}
 @media(max-width:700px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}.col:nth-child(2),.col:nth-child(3){display:none}.sheet{height:430px}.big li{grid-template-columns:minmax(0,1fr)}.info dl{grid-template-columns:minmax(0,1fr);gap:0}.info dd{margin-bottom:10px}.cta .go{flex:1 1 auto}.fan{height:auto;padding-bottom:0;margin-bottom:-60px}}
 @media(prefers-reduced-motion:reduce){*,*:before{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media(max-width:430px){.top .in{gap:12px}.top .go{padding:0 12px}.logo{font-size:18px;gap:7px}}
 </style>
 </head>
 <body>
@@ -114,7 +116,7 @@ const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAl
 const still = matchMedia('(prefers-reduced-motion:reduce)').matches, T = window.TRADES, inr = n => '₹' + n.toLocaleString('en-IN'), low = s => s[0].toLowerCase() + s.slice(1)
 $$('[data-demo]').forEach(a => { a.href = window.DEMO; a.target = '_blank'; a.rel = 'noopener' })
 /* on the live address: sign in, and the trial only while the server really takes sign-ups */
-if (window.LIVE) { const on = (k, h) => $$(`[data-live=${k}]`).forEach(a => { a.href = h; a.hidden = false }); on('app', '/app'); fetch('/api/me', { method: 'POST', headers: { 'X-CRM': '1', 'Content-Type': 'application/json' }, body: '{}' }).then(r => r.json()).then(r => { if (r.signup) on('signup', '/app#/signup') }).catch(() => {})
+if (window.LIVE) { const on = (k, h) => $$(`[data-live=${k}]`).forEach(a => { a.href = h; a.hidden = false }); on('app', '/app'); fetch('/api/me', { method: 'POST', headers: { 'X-CRM': '1', 'Content-Type': 'application/json' }, body: '{}' }).then(r => r.json()).then(r => { on('signup', r.signup ? '/app#/signup' : 'https://apps.auxorasystems.com/auxora-crm/start') }).catch(() => {})
   fetch('/api/prices', { method: 'POST', headers: { 'X-CRM': '1', 'Content-Type': 'application/json' }, body: '{}' }).then(r => r.json()).then(r => { if (!r.plans?.length) return; $('.plans').innerHTML = r.plans.map(p => `<article><h3>${esc(p.name)}</h3><strong>${inr(p.month)} <small>a month</small></strong>${p.year > 0 ? `<span>or ${inr(p.year)} a year</span>` : ''}<p>${esc(p.about)}</p><ul>${p.users > 0 ? `<li>Up to ${p.users} logins</li>` : ''}${p.has.map(k => `<li>${esc(r.parts[k])}</li>`).join('')}${p.trial > 0 ? `<li>First ${p.trial} days free</li>` : ''}</ul>${r.shop ? `<a class="go" href="${esc(r.shop)}?plan=${+p.id}">Rent this plan</a>` : ''}</article>`).join(''); $('#price').hidden = false; const d = r.plans[0].trial; $$('[data-live=signup]').forEach(a => a.textContent = d > 0 ? `Try it free for ${d} days` : 'Open an account'); $('[data-price]').hidden = false }).catch(() => {})
   fetch('/download/app.json').then(r => r.ok ? r.json() : 0).then(a => { if (!a?.size) return; $('#noapp').textContent = 'iPhone app'; $('#droid').innerHTML = `<a class="go" href="/download/auxora-crm.apk" download>Download the Android app</a><br><small>Version ${esc(a.version)}, ${(a.size / 1048576).toFixed(1)} MB. It opens the same demo. The phone asks once for leave to install an app from outside the Play Store.</small>` }).catch(() => {}) }
 /* hero: one card travels through the stages of each trade */
