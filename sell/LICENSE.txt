@@ -1,0 +1,7 @@
+Auxora CRM. Copyright AUXORA Systems Pvt. Ltd.
+
+One licence key is for one domain. You may change the code for your own use or for the one client the key was bought for.
+You may not sell, share or publish the source code, and you may not remove or change app/licence.php.
+The exact terms are those on Auxora Market at the time of purchase.
+
+Included work of others, each under its own licence: React (MIT), Lucide icons (ISC), Anek fonts (SIL Open Font License).

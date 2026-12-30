@@ -100,5 +100,11 @@ Downloads are `GET` with the same `Authorization` header: `/api/file?id=`, `/api
 ## Administration (area `people`, `settings` or `log` needed)
 `people`, `user_save`, `role_save`, `role_delete`, `team_save`, `targets`, `settings`, `settings_save {part, data}`, `logo`, `pipeline_save`, `pipeline_delete`, `field_save`, `field_delete`, `translations`, `form_save`, `log`, `import_read` (upload) then `import_run`. Read the function `c_<name>` in `app/admin.php` or `app/io.php` for the exact input.
 
+## Rent (only on Auxora's own server)
+`prices` (open to all): plans, trial days, pay page. `welcome` {key, password, industry}: a client made in Control chooses a password. `account` (owner): plan, last day, payments, pay page; with `plan_id` it changes the plan during the trial. `clients`, `client_kinds` {id, kinds}: Auxora's own owner only. Code 402 = the plan has ended or does not include this. Auxora Control talks to `/auxora-connect.php` with signed calls, not to this API.
+
+## Licence (only in a bought copy)
+`licence`, `save_licence` {key}, `delete_licence`: owner only. `valid` says if the copy may write.
+
 ## Not there yet
 Push messages, a "changes since" call for offline use, writing the same request twice safely (idempotency key), public API keys and webhooks. The Android work needs the first three: add them to the server together with the app.

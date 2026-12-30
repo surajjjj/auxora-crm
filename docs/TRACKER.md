@@ -6,7 +6,7 @@ Honest state of every part of the spec. **Done** = built, connected and tested w
 |---|---|---|
 | Base: tenants, login, sessions | Done | Sign-up, 14-day trial, email-code 2-step, forgot password, sessions, throttling |
 | Roles and rights | Done | Rights per module and action, own/team/all records, own rights per person. Missing: field-level rights, territories |
-| Ready setups for 20 trades | Done | Own words, stages, fields and next steps, chosen at sign-up. A company then sees only its own trade; more are opened on the server with `bin/kind.php`. Missing: the same switch in Control. Trade labels are English only |
+| Ready setups for 20 trades | Done | Own words, stages, fields and next steps, chosen at sign-up. A company then sees only its own trade; more are opened on the server with `bin/kind.php`. Or by Auxora in Settings, Clients. Trade labels are English only |
 | 3A Dashboard | Part | One home page with parts that can be switched and ordered. Missing: several dashboards |
 | 3B Leads | Part | Web forms, scoring with reasons, sharing out, duplicates, import/export, convert. Missing: Facebook, Google and LinkedIn lead ads, enrichment, nurture mails |
 | 3C Contacts | Done | Timeline, notes, files, tags, own fields, reporting lines, consent ticks |
@@ -28,11 +28,11 @@ Honest state of every part of the spec. **Done** = built, connected and tested w
 | 11 Customer portal | Not started | |
 | 12 Search | Part | Quick search over 5 modules, filters, saved views. Missing: inside documents, AI search |
 | 13 Android, iPhone, Windows, macOS | Not started | Web app fits phones. Android is next |
-| 16 Plans and payment | Part | Trial, reminder mails, read-only after the end. Missing: Control connection, plans, Razorpay |
+| 16 Plans and payment | Part | Trial, plans with limits and parts, days left carried over, reminder mails, read-only after the end, clients page, all of Control's calls. Paying online works through apps.auxorasystems.com once Razorpay is set in Control. Not tried with real money |
 | 17 White label | Part | Logo, colour, corners. Missing: own domain, reseller |
-| Clickable demo, film, landing page | Part | Demo of 21 made-up companies runs in the browser (`demo/`). 58 second film, silent, Hinglish captions. Landing page in English (`landing/`). Missing: voice, other languages, prices, sign-up button, own address |
+| Clickable demo, film, landing page | Part | Demo of 21 made-up companies runs in the browser (`demo/`). 58 second film, silent, Hinglish captions. Landing page in English (`landing/`). Missing: voice, other languages |
 | Live server | Part | crm.auxorasystems.com: DNS, SSL, database and cron are ready, files wait for the upload |
-| Apps page, Control, licence, Market | Not started | Base code is read on the server after the upload |
+| Apps page, Control, licence, Market | Part | Control connector (`app/control.php`), licence and sale edition (`sell/`, `build/sell.py`) and Market package (`build/market.py`) built and tested against made-up servers with the same protocol. Whether they are switched on is in the project notes |
 
 ## Tests
 `node tests/api.mjs sqlite` and `… mysql`: 161 of 161 each (tenant isolation, rights, money sums, trial end, backup and restore included). `node tests/ui.mjs <base>`: 45 of 45, computer and phone size, Chromium. `node tests/demo.mjs <base>`: 168 of 168, every trade. `node tests/landing.mjs <base> <out>`: four widths, no errors, no sideways scroll.

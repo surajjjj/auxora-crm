@@ -34,6 +34,7 @@ function open_session(int $uid): array
     $days = $app ? 60 : 14;
     set_user($uid);
     if (!isset($GLOBALS['ME'])) fail(L('This login is switched off.'), 403);
+    if ($app && !own_copy() && in_array('app', plan_off(), true)) fail(L('Your plan does not have this. The owner can choose another plan in Settings.'), 402);
     $GLOBALS['SID'] = ins('sessions', ['user_id' => $uid, 'token' => hash('sha256', $tok), 'kind' => $app ? 'app' : 'web', 'device' => mb_substr((string) ($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 190),
         'ip' => ip(), 'created_at' => now(), 'seen_at' => now(), 'expires_at' => now($days * 86400)]);
     upd('users', ['last_seen' => now()], 'id=?', [$uid]);
@@ -159,7 +160,7 @@ function first_account(): bool
 
 function c_signup(array $in): array
 {
-    if (cfg('demo') || cfg('signup') === false) fail(L('Sign-up is closed here.'), 403);
+    if (cfg('demo') || cfg('signup') === false || (own_copy() && val('SELECT id FROM orgs LIMIT 1'))) fail(L('Sign-up is closed here.'), 403);
     throttle('signup-ip:' . ip(), 10, 3600);
     $d = ['org' => trim((string) ($in['org'] ?? '')), 'name' => trim((string) ($in['name'] ?? '')), 'phone' => mb_substr(trim((string) ($in['phone'] ?? '')), 0, 40),
         'email' => good_email((string) ($in['email'] ?? '')), 'lang' => isset(langs_ready()[$in['lang'] ?? '']) ? $in['lang'] : 'en', 'tz' => tz()->getName()];
@@ -173,7 +174,7 @@ function c_signup(array $in): array
     $own = first_account(); // the first account is Auxora's own: 5 years, every trade, and its mail account serves the sign-ups
     if (!cfg('dev') && !$own) fail(L('Sign-up needs a mail account on this server. Please contact support.'));
     $uid = make_org($d);
-    if ($own && !cfg('dev')) q('UPDATE orgs SET paid_until=? WHERE id=1', [gmdate('Y-m-d H:i:s', strtotime('+5 years'))]);
+    if ($own && !cfg('dev')) q("UPDATE orgs SET kind='free', paid_until=? WHERE id=1", [gmdate('Y-m-d H:i:s', strtotime('+5 years'))]);
     $r = open_session($uid);
     if ($own && !cfg('dev')) save_org_set(['kinds' => array_keys(industries())]);
     return ['step' => 'in'] + $r;
@@ -182,7 +183,9 @@ function c_signup_code(array $in): array
 {
     throttle('code-ip:' . ip(), 30, 900);
     $c = use_code('signup', (string) ($in['ticket'] ?? ''), (string) ($in['code'] ?? ''));
-    return ['step' => 'in'] + open_session(make_org(unjs($c['data'])));
+    $r = open_session(make_org(unjs($c['data'])));
+    if (!own_copy()) welcome_mail(org_id());
+    return ['step' => 'in'] + $r;
 }
 
 /** New organisation with its owner, roles and first pipeline. Returns the owner's id. */
@@ -200,8 +203,9 @@ function make_org(array $d): int
             $first = $first ?: $id;
         }
         apply_industry($d['industry'] ?? 'other', $d['lang'] ?? 'en');
-        save_org_set(['kinds' => [$d['industry'] ?? 'other']]); // only this trade, until Auxora opens more
+        save_org_set(['kinds' => own_copy() ? array_keys(cfg('kinds') ? kinds_open() : industries()) : [$d['industry'] ?? 'other']]); // only this trade, until Auxora opens more
         $uid = add('users', ['role_id' => $first, 'name' => $d['name'], 'email' => $d['email'], 'phone' => $d['phone'] ?? '', 'pass' => $d['pass'], 'lang' => $d['lang'] ?? 'en', 'created_at' => now()]);
+        if (!own_copy()) { $p = plan_default(); org_until($GLOBALS['ORG'], 'trial', (new DateTimeImmutable('now', org_zone($GLOBALS['ORG'])))->modify("+$p[trial] days")->format('Y-m-d')); upd('orgs', ['plan_id' => $p['id']], 'id=?', [$org]); }
         $GLOBALS['ORG'] = $was;
         return $uid;
     });
@@ -217,5 +221,5 @@ function plan_ends(): string
 /** False when the trial or plan is over: then the account can read, print and download only. */
 function org_open(): bool
 {
-    return cfg('demo') || plan_ends() >= now();
+    return cfg('demo') || (own_copy() ? licence_ok() : ($GLOBALS['ORG']['state'] ?? 'active') === 'active' && plan_ends() >= now());
 }

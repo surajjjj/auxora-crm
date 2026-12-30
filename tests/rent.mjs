@@ -1,0 +1,85 @@
+// node tests/rent.mjs [sqlite|mysql] : rent, the Control connection and the sale edition. Own servers, made-up data only.
+import { spawn, execFileSync } from 'node:child_process'
+import crypto from 'node:crypto'
+import fs from 'node:fs'
+import http from 'node:http'
+import net from 'node:net'
+import path from 'node:path'
+const kind = process.argv[2] || 'sqlite', port = kind === 'mysql' ? 8196 : 8195, root = path.resolve(import.meta.dirname, '..'), base = fs.mkdtempSync(`/tmp/crm-rent-${kind}-`), store = base + '/store'
+fs.mkdirSync(store); if (kind === 'mysql') execFileSync('mariadb', ['-e', 'DROP DATABASE IF EXISTS crmrent; CREATE DATABASE crmrent'])
+const my = kind === 'mysql' ? `,'db_name'=>'crmrent','db_user'=>'root','db_pass'=>'','db_host'=>'localhost'` : '', mails = []
+const mailer = net.createServer(s => { let d = false, b = ''; s.write('220 t\r\n'); s.on('data', x => { b += x; for (;;) { if (d) { const i = b.indexOf('\r\n.\r\n'); if (i < 0) return; const m = b.slice(0, i); mails.push(Buffer.from(m.split('\r\n\r\n')[1].replace(/\s/g, ''), 'base64').toString()); b = b.slice(i + 5); d = false; s.write('250 ok\r\n'); continue } const i = b.indexOf('\r\n'); if (i < 0) return; const l = b.slice(0, i); b = b.slice(i + 2); if (/^DATA/.test(l)) { d = true; s.write('354 go\r\n') } else if (/^QUIT/.test(l)) s.end('221 bye\r\n'); else s.write('250 ok\r\n') } }); s.on('error', () => {}) }).listen(port + 100)
+let errs = ''; const servers = []
+const serve = async (dir, st, p) => { const s = spawn('php', ['-S', `127.0.0.1:${p}`, '-t', dir + '/public', dir + '/public/index.php'], { env: { ...process.env, CRM_STORAGE: st, PHP_CLI_SERVER_WORKERS: '4' }, stdio: ['ignore', 'ignore', 'pipe'] }); s.stderr.on('data', d => { if (/PHP (Warning|Fatal|Notice|Deprecated)|Stack trace|Exception|rent mail/.test(d)) errs += d }); servers.push(s); await new Promise(r => setTimeout(r, 700)) }
+class Client { constructor(p) { this.p = p; this.cookie = '' } async call(n, b = {}, h = {}) { const r = await fetch(`http://127.0.0.1:${this.p}/api/${n}`, { method: 'POST', headers: { 'X-CRM': '1', 'Content-Type': 'application/json', Cookie: this.cookie, ...h }, body: JSON.stringify(b) }), c = r.headers.get('set-cookie'); if (c) this.cookie = c.split(';')[0]; const j = await r.json(); j.code = r.status; if (r.status === 500) console.log(n, j.trace?.slice(0, 600)); return j } }
+let n = 0, bad = 0; const ok = (w, c, m) => { n++; if (!c) { bad++; console.log('FAIL', w, m === undefined ? '' : JSON.stringify(m)?.slice(0, 500)) } }
+const plus = (d, m = 0) => { const x = new Date(Date.now() + 5.5 * 36e5); if (m) { const day = x.getUTCDate(); x.setUTCDate(1); x.setUTCMonth(x.getUTCMonth() + m); x.setUTCDate(Math.min(day, new Date(Date.UTC(x.getUTCFullYear(), x.getUTCMonth() + 1, 0)).getUTCDate())) } x.setUTCDate(x.getUTCDate() + d); return x.toISOString().slice(0, 10) }
+try {
+  fs.writeFileSync(store + '/config.php', `<?php return ['dev'=>true,'url'=>'http://127.0.0.1:${port}'${my}];`); await serve(root, store, port)
+  const U = `http://127.0.0.1:${port}`, key = crypto.randomBytes(32).toString('hex'), a = new Client(port)
+  const ask = async (doit, data = {}, o = {}) => { const body = JSON.stringify({ do: doit, ...data }), t = String(o.t ?? Math.floor(Date.now() / 1000)), once = o.once ?? crypto.randomBytes(16).toString('hex'), r = await fetch(U + '/auxora-connect.php', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Auxora-Time': t, 'X-Auxora-Once': once, 'X-Auxora-Sign': crypto.createHmac('sha256', o.key ?? key).update(`${t}.${once}.${body}`).digest('hex') }, body }); return { code: r.status, ...(await r.json()) } }
+  await a.call('signup', { org: 'Own', name: 'Olga', email: 'o@own.example', password: 'own-pass-123' })
+  ok('connection is off at first', (await ask('info')).code === 404)
+  ok('key page needs the owner', (await fetch(U + '/auxora-connect.php', { redirect: 'manual' })).status === 302)
+  const post = (b, c = a.cookie) => fetch(U + '/auxora-connect.php', { method: 'POST', redirect: 'manual', headers: { Cookie: c, 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(b) })
+  const page = await (await fetch(U + '/auxora-connect.php', { headers: { Cookie: a.cookie } })).text(), csrf = page.match(/name="csrf" value="(\w+)"/)[1]
+  ok('wrong csrf refused', (await post({ csrf: 'x', key })).status === 419); ok('key saved', /Connected/.test(await (await post({ csrf, key })).text()))
+  const info = await ask('info'); ok('info', info.product === 'Auxora CRM' && ['add', 'plans', 'set', 'pay', 'save_plan', 'open', 'setup'].every(x => info.can.includes(x)), info)
+  ok('wrong key refused', (await ask('info', {}, { key: 'f'.repeat(64) })).code === 401); ok('old call refused', (await ask('info', {}, { t: 1700000000 })).code === 401)
+  { const once = crypto.randomBytes(16).toString('hex'); await ask('info', {}, { once }); ok('same call twice refused', (await ask('info', {}, { once })).code === 409) }
+  const plans = (await ask('plans')).rows; ok('first plan 1499', plans.length === 1 && plans[0].month === 1499 && plans[0].fields.find(f => f.key === 'users').value === 10, plans)
+  ok('setup: mail, look, pay page', (await ask('setup', { mail: { host: '127.0.0.1', port: port + 100, user: '', pass: '', from: 'support@own.example', name: 'Auxora' }, look: { color: '#112233', mode: 'dark' }, shop: 'https://apps.auxorasystems.com/crm/buy' })).ok)
+  ok('foreign look reaches the sign-in page', (await new Client(port).call('me')).look.color === '#112233')
+  const big = await ask('save_plan', { name: 'Big', month: 2998, year: 29980, active: 1, fields: { users: 50, about: 'For more people' } }), small = await ask('save_plan', { name: 'Tiny', month: 500, active: 1, fields: { users: 1, reports: 0, bulk: '0', forms: false, app: 0 } }); ok('plans added', big.ok && small.ok && (await ask('plans')).rows.length === 3, small)
+  // a client from the website
+  { const pr = await new Client(port).call('prices'); ok('price list is open', pr.ok && pr.plans.length === 3 && pr.plans.some(p => p.month === 1499 && p.trial === 14 && p.users === 10) && pr.shop.endsWith('/buy'), pr) }
+  const add = await ask('add', { name: 'Zen Clinic', owner: 'Zoya', email: 'Zoya@zen.example', phone: '999', plan_id: plans[0].id, kind: 'trial', ends_at: '' }); ok('client added, trial 14 days', add.ok && add.customer.kind === 'trial' && add.customer.ends_at === plus(14) && add.customer.email === 'zoya@zen.example', add)
+  ok('same email refused', (await ask('add', { name: 'X', email: 'zoya@zen.example', plan_id: plans[0].id })).code === 422)
+  await new Promise(r => setTimeout(r, 400)); const wk = add.link.split('/').pop(); ok('welcome mail with the link', mails.at(-1)?.includes(wk), mails.at(-1)?.slice(0, 300))
+  const z = new Client(port), who = await z.call('welcome', { key: wk }); ok('link shows the company', who.org === 'Zen Clinic' && who.email === 'zoya@zen.example', who); ok('wrong link refused', (await z.call('welcome', { key: 'a'.repeat(48) })).code === 410)
+  ok('weak password refused', (await z.call('welcome', { key: wk, password: 'abc' })).field === 'password'); ok('password and business type chosen', (await z.call('welcome', { key: wk, password: 'zoya-pass-12', industry: 'health' })).step === 'in')
+  ok('link works once', (await new Client(port).call('welcome', { key: wk, password: 'other-pass-12' })).code === 410)
+  let m = await z.call('me'); ok('inside, only its own business type', m.org.industry === 'health' && Object.keys(m.industries).join() === 'health' && m.org.trial && m.org.plan === 'Team', m.org)
+  ok('a client cannot see the clients', (await z.call('clients')).code === 404 && (await z.call('client_kinds', { id: 1, kinds: ['it'] })).code === 404); ok('a client cannot connect Control', (await fetch(U + '/auxora-connect.php', { headers: { Cookie: z.cookie }, redirect: 'manual' })).status === 302)
+  // plan page, trial of another plan, limits
+  let acc = await z.call('account'); ok('plan page', acc.plans.length === 3 && acc.shop.endsWith('/buy') && acc.days === 14 && acc.plans.find(p => p.name === 'Team').until.month === plus(14, 1), acc)
+  ok('try the small plan', (await z.call('account', { plan_id: +small.id })).plan_id === +small.id); m = await z.call('me'); ok('parts are off', m.org.off.length === 4 && !m.areas.reports.length, m.org.off)
+  ok('report refused by the plan', (await z.call('reports')).code === 402); ok('phone app refused by the plan', (await new Client(port).call('login', { email: 'zoya@zen.example', password: 'zoya-pass-12' }, { 'X-CRM-App': 'android' })).code === 402)
+  const role = (await z.call('people')).roles.find(r => !+r.is_owner).id; ok('second login refused', (await z.call('user_save', { name: 'Two', email: 'two@zen.example', role_id: role, active: 1, password: 'two-pass-123' })).code === 402)
+  await z.call('account', { plan_id: +plans[0].id }); ok('second login on the bigger plan', (await z.call('user_save', { name: 'Two', email: 'two@zen.example', role_id: role, active: 1, password: 'two-pass-123' })).ok)
+  // payment
+  const id = add.customer.id, once = 'order-1-abcdef'; let p = await ask('pay', { id, plan_id: plans[0].id, period: 'month', amount: 1768.82, method: 'Razorpay', note: 'A1', once }); ok('payment keeps the trial days', p.customer.kind === 'paid' && p.customer.ends_at === plus(14, 1), [p, plus(14, 1)])
+  p = await ask('pay', { id, plan_id: plans[0].id, period: 'month', amount: 1768.82, method: 'Razorpay', note: 'A1', once }); ok('same payment counts once', p.customer.ends_at === plus(14, 1) && (await ask('payments')).rows.length === 1); ok('amount kept', (await ask('payments')).rows[0].amount === 1768.82)
+  const days = Math.round((Date.parse(p.customer.ends_at) - Date.parse(plus(0))) / 864e5); p = await ask('pay', { id, plan_id: big.id, period: 'year', amount: 29980, once: 'order-2-abcdef' }); ok('moving to a plan of double price halves the days left', p.customer.ends_at === plus(Math.floor(days / 2), 12), [p.customer.ends_at, plus(Math.floor(days / 2), 12)])
+  await new Promise(r => setTimeout(r, 300)); ok('payment mail', /₹29,980/.test(mails.at(-1)), mails.at(-1)?.slice(0, 200)); ok('no trial of a plan after paying', (await z.call('account', { plan_id: +small.id })).code === 409)
+  // end and pause
+  await ask('set', { id, kind: 'paid', ends_at: plus(-1), status: 'active' }); ok('ended: reads', (await z.call('list', { module: 'leads' })).ok); ok('ended: no new record', (await z.call('save', { module: 'leads', data: { name: 'No' } })).code === 402); ok('ended: plan page opens', (await z.call('account')).open === false)
+  await ask('set', { id, ends_at: plus(0) }); ok('open on the last day', (await z.call('save', { module: 'leads', data: { name: 'Yes' } })).ok)
+  await ask('set', { id, ends_at: plus(9), status: 'suspended' }); { const r = await z.call('save', { module: 'leads', data: { name: 'No' } }); ok('paused', r.code === 402 && /paused/.test(r.error), r) } ok('own company cannot be paused', (await ask('set', { id: '1', status: 'suspended' })).code === 422)
+  const back = await ask('set', { id, status: 'active', kind: 'free', ends_at: '' }); ok('free without an end', back.customer.ends_at === '' && back.customer.status === 'active' && (await z.call('save', { module: 'leads', data: { name: 'Yes2' } })).ok, back)
+  ok('bad date refused', (await ask('set', { id, ends_at: '2026-02-31' })).code === 422); ok('own company has no limits', !(await a.call('me')).org.off.length)
+  // clients page and Control's one-time sign-in
+  const cl = await a.call('clients'); ok('clients page', cl.total === 1 && cl.rows[0].kinds.join() === 'health' && cl.control && cl.mail, cl); ok('two business types', (await a.call('client_kinds', { id: +id, kinds: ['health', 'it'] })).ok && Object.keys((await z.call('me')).industries).length === 2)
+  await a.call('client_kinds', { id: +id, kinds: ['it'] }); m = await z.call('me'); ok('moved to one type', m.org.industry === 'it' && Object.keys(m.industries).join() === 'it', m.org); ok('own company untouched', (await a.call('me')).org.id === 1)
+  const o = await ask('open', { id }), g = await fetch(o.url, { redirect: 'manual' }); ok('one-time sign-in', g.headers.get('set-cookie')?.startsWith('crm=') && g.headers.get('location') === '/app#/home', o); ok('works once', !(await fetch(o.url, { redirect: 'manual' })).headers.get('set-cookie'))
+  ok('support sign-in is in the log', (await z.call('log', {})).rows.some(r => r.act === 'control_open'))
+  // reminders
+  await ask('set', { id, kind: 'trial', ends_at: plus(3) }); const was = mails.length, cron = () => new Promise(r => spawn('php', [root + '/cron.php'], { env: { ...process.env, CRM_STORAGE: store } }).on('exit', r)); await cron(); await cron(); ok('reminder 3 days before, once', mails.length === was + 1 && /settings\/plan/.test(mails.at(-1)), mails.length - was)
+  // backup with plans and payments into an empty database
+  if (kind === 'sqlite') { const e = base + '/back'; fs.mkdirSync(e); fs.copyFileSync(store + '/app.key', e + '/app.key'); const f = fs.readdirSync(store + '/backup')[0]; execFileSync('php', [root + '/bin/restore.php', store + '/backup/' + f], { env: { ...process.env, CRM_STORAGE: e } }); const c = execFileSync('php', ['-r', `$d=new PDO('sqlite:${e}/crm.sqlite'); foreach(['plans','payments','orgs'] as $t) echo $d->query("SELECT COUNT(*) FROM $t")->fetchColumn(),' ';`]).toString().trim(); ok('backup brings plans and payments back', c === '3 2 2', c) }
+  ok('connection off again', (await post({ csrf, off: 1 })).ok && (await ask('info')).code === 404)
+  // the sale edition with a made-up Market
+  if (kind === 'sqlite') {
+    const { publicKey, privateKey } = crypto.generateKeyPairSync('ed25519'), pub = publicKey.export({ type: 'spki', format: 'der' }).subarray(-32).toString('base64'), mk = port + 50; let home = '', on = true
+    http.createServer((q, s) => { let b = ''; q.on('data', x => b += x); q.on('end', () => { const j = JSON.parse(b), good = on && j.key === 'GOOD-KEY-1' && j.product === 'auxora-crm-software'; if (good && j.do === 'activate') home = home || j.domain; const k = good && home === j.domain; if (j.do === 'release') home = ''; const d = JSON.stringify({ ok: k, why: k ? undefined : 'This licence key is not right for this product', domain: j.domain, product: j.product, support_until: '2027-06-30', latest: '0.1.0', until: Math.floor(Date.now() / 1000) + 1209600, key: crypto.createHash('sha256').update(j.key).digest('hex').slice(0, 16) }); s.end(JSON.stringify({ data: d, sign: crypto.sign(null, Buffer.from(d), privateKey).toString('base64') })) }) }).listen(mk).unref()
+    execFileSync('python3', [root + '/build/sell.py', base + '/product.zip']); const dir = base + '/copy'; fs.mkdirSync(dir); execFileSync('unzip', ['-q', base + '/product.zip', '-d', dir]); const top = dir + '/auxora-crm', lf = top + '/app/licence.php'
+    ok('no rent files in the sale copy', !['app/rent.php', 'app/control.php', 'app/auxora-connect.php', 'public/auxora-connect.php', 'public/site', 'public/demo', 'public/download', 'storage/config.php', 'bin/demo.php'].some(f => fs.existsSync(top + '/' + f))); ok('placeholders kept', /__MARKET_URL__/.test(fs.readFileSync(lf, 'utf8')) && /__MARKET_KEY__/.test(fs.readFileSync(lf, 'utf8')))
+    fs.writeFileSync(lf, fs.readFileSync(lf, 'utf8').replace('__MARKET_URL__', `http://127.0.0.1:${mk}`).replace('__MARKET_KEY__', pub)); await serve(top, top + '/storage', port + 60)
+    const s = new Client(port + 60); m = await s.call('me'); ok('sale copy opens with the set-up', m.edition === 'own' && m.signup && Object.keys(m.industries).length === 21, m); ok('first login', (await s.call('signup', { org: 'Buyer', name: 'Bea', email: 'b@buyer.example', password: 'buyer-pass-1', industry: 'retail' })).step === 'in')
+    ok('second sign-up closed', (await new Client(port + 60).call('signup', { org: 'X', name: 'X', email: 'x@x.example', password: 'xxxx-pass-1' })).code === 403); m = await s.call('me'); ok('read only without a key, all types open', !m.org.open && Object.keys(m.industries).length === 21 && !m.org.trial, m.org)
+    ok('no write without a key', (await s.call('save', { module: 'leads', data: { name: 'No' } })).code === 402); ok('wrong key refused', (await s.call('save_licence', { key: 'BAD' })).field === 'key'); ok('page says no key yet', (await s.call('licence')).valid === false); ok('key works', (await s.call('save_licence', { key: 'good-key-1' })).valid && (await s.call('save', { module: 'leads', data: { name: 'Yes' } })).ok); ok('no rent calls there', (await s.call('account')).code === 404)
+    ok('key released', (await s.call('delete_licence')).why && !(await s.call('me')).org.open); if (process.argv[3]) await new Promise(r => setTimeout(r, +process.argv[3]))
+  }
+  ok('no PHP errors', !errs, errs)
+} catch (e) { bad++; console.log(e) } finally { servers.forEach(s => s.kill()); mailer.close() }
+console.log(`rent ${kind}: ${n - bad} of ${n} passed`); process.exit(bad ? 1 : 0)

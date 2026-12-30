@@ -276,7 +276,7 @@ try {
 
   // backup, reminder mail, restore
   conf(`,'mail'=>['host'=>'127.0.0.1','port'=>${smtp},'user'=>'','from'=>'support@aux.example']`)
-  const d3 = new Date(Date.now() + 3 * 864e5).toISOString().slice(0, 19).replace('T', ' '); sql(`UPDATE orgs SET trial_ends='${d3}' WHERE name='Alpha'`)
+  const d3 = new Date(Date.now() + 3 * 864e5).toISOString().slice(0, 19).replace('T', ' '); sql(`UPDATE orgs SET trial_ends='${d3}' WHERE name='School'`)
   const run = f => new Promise(r => { let o = ''; const p = spawn('php', f, { env }); p.stdout.on('data', d => o += d); p.stderr.on('data', d => o += d); p.on('close', c => r([c, o])) })
   const m0 = mails.length; await run([root + '/cron.php']); ok('reminder mail', mails.length === m0 + 1 && mails.at(-1).text.includes('Nothing is deleted'), mails.at(-1)?.text); await run([root + '/cron.php']); ok('mail once', mails.length === m0 + 1)
   const bk = fs.readdirSync(store + '/backup'); ok('one backup a day', bk.length === 1); ok('backup is sealed', !fs.readFileSync(`${store}/backup/${bk[0]}`).includes('Ravi'))

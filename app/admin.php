@@ -5,7 +5,7 @@ declare(strict_types=1);
 /** First call of every screen and of the phone app: who am I, what may I do, what exists. */
 function c_me(array $in): array
 {
-    $out = ['version' => VERSION, 'langs' => langs_ready(), 'lang' => lang(), 'demo' => (bool) cfg('demo'), 'industries' => array_map(fn($x) => $x['name'], kinds_open()), 'signup' => !cfg('demo') && cfg('signup') !== false && (cfg('dev') || server_mail() || first_account()), 'me' => null];
+    $out = ['version' => VERSION, 'langs' => langs_ready(), 'lang' => lang(), 'demo' => (bool) cfg('demo'), 'industries' => array_map(fn($x) => $x['name'], kinds_open()), 'signup' => !cfg('demo') && cfg('signup') !== false && (own_copy() ? !val('SELECT id FROM orgs LIMIT 1') : (cfg('dev') || server_mail() || first_account())), 'edition' => own_copy() ? 'own' : 'rent', 'look' => (object) (own_copy() || cfg('demo') ? [] : unjs(central('look'))), 'me' => null];
     if (!cfg('demo') && ($d = glob(STORE . '/demo/*/config.php'))) $out['demos'] = array_intersect_key(array_map(fn($x) => $x['name'], industries()), array_flip(array_map(fn($f) => basename(dirname($f)), $d)));
     if (empty($GLOBALS['ME'])) return $out;
     $u = $GLOBALS['ME'];
@@ -18,12 +18,13 @@ function c_me(array $in): array
         $mods[$m] = ['one' => $d['one'], 'many' => $d['many'], 'add' => $d['add'], 'sort' => $d['sort'], 'fields' => $f, 'acts' => array_values(array_filter(ACTS, fn($a) => can($m, $a)))];
     }
     $areas = [];
-    foreach (areas() as $a => $d) $areas[$a] = array_values(array_filter($d[1], fn($x) => can($a, $x)));
+    $off = own_copy() ? [] : plan_off();
+    foreach (areas() as $a => $d) $areas[$a] = in_array($a, $off, true) ? [] : array_values(array_filter($d[1], fn($x) => can($a, $x)));
     $langs = array_values(array_intersect(array_keys(langs_ready()), org_set('langs', array_keys(langs_ready()))));
     return [
         'langs' => array_intersect_key(LANGS, array_flip($langs ?: ['en'])),
         'me' => ['id' => (int) $u['id'], 'name' => $u['name'], 'email' => $u['email'], 'phone' => $u['phone'], 'job' => $u['job'], 'role' => $u['role_name'], 'owner' => (bool) $u['is_owner'], 'two_step' => (bool) $u['two_step'], 'prefs' => (object) unjs($u['prefs'])],
-        'org' => ['id' => (int) $o['id'], 'name' => $o['name'], 'currency' => $o['currency'], 'tz' => $o['tz'], 'country' => $o['country'], 'plan' => $o['plan'], 'trial' => !$o['paid_until'], 'ends' => plan_ends(), 'open' => org_open(), 'industry' => org_set('industry', 'other'), 'companies' => has_companies(), 'steps' => industry()['steps'], 'brand' => (object) org_set('brand', []), 'mail' => mail_conf() !== null],
+        'org' => ['id' => (int) $o['id'], 'name' => $o['name'], 'currency' => $o['currency'], 'tz' => $o['tz'], 'country' => $o['country'], 'plan' => own_copy() ? '' : (my_plan()['name'] ?? ''), 'trial' => !own_copy() && !$o['paid_until'], 'ends' => plan_ends(), 'open' => org_open(), 'off' => $off, 'state' => $o['state'], 'industry' => org_set('industry', 'other'), 'companies' => has_companies(), 'steps' => industry()['steps'], 'brand' => (object) org_set('brand', []), 'mail' => mail_conf() !== null],
         'modules' => $mods, 'areas' => $areas, 'lists' => lists(), 'pipelines' => pipes(),
         'users' => array_map(fn($r) => ['id' => (int) $r['id'], 'name' => $r['name'], 'active' => (int) $r['active']], rows('SELECT id, name, active FROM users WHERE org_id=? ORDER BY name', [org_id()])),
         'views' => array_map(fn($r) => ['id' => (int) $r['id'], 'mine' => $r['user_id'] == $u['id'], 'conf' => unjs($r['conf'])] + $r, rows('SELECT id, user_id, module, name, shared, conf FROM saved_views WHERE org_id=? AND (user_id=? OR shared=1) ORDER BY name', [org_id(), $u['id']])),
@@ -166,6 +167,7 @@ function c_user_save(array $in): array
     if ($old && (int) $old['id'] === (int) $GLOBALS['ME']['id'] && (!$d['active'] || $old['role_id'] != $role['id'])) fail(L('You cannot switch off or change the role of your own login.'));
     if ($wasOwner && (!$role['is_owner'] || !$d['active']) && (int) val('SELECT COUNT(*) FROM users u JOIN roles r ON r.id=u.role_id WHERE u.org_id=? AND u.active=1 AND r.is_owner=1', [org_id()]) < 2) fail(L('At least one owner must stay.'));
     $given = (string) ($in['password'] ?? '');
+    if (!own_copy() && $d['active'] && (!$old || !$old['active'])) plan_room();
     if ($old) {
         if ($given !== '') { if ($wasOwner) owner_only(); $d['pass'] = good_pass($given); }
         put('users', (int) $old['id'], $d);

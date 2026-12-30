@@ -15,7 +15,8 @@ function server_mail(): ?array
     $c = cfg('mail');
     if (is_array($c) && !empty($c['host'])) return $c;
     $o = unjs(val('SELECT settings FROM orgs WHERE id=1') ?: null)['mail'] ?? null;
-    return $o && !empty($o['host']) ? ['pass' => unseal($o['pass'] ?? '')] + $o : null;
+    if ($o && !empty($o['host'])) return ['pass' => unseal($o['pass'] ?? '')] + $o;
+    return own_copy() ? null : (unjs(central('mail')) ?: null); // the account Auxora Control gave to all products
 }
 
 /** Stops a mail server setting from reaching machines inside our own network. */

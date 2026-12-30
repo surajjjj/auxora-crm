@@ -17,8 +17,5 @@ if (count($argv) < 3) {
 $ORG = row('SELECT o.* FROM orgs o JOIN users u ON u.org_id=o.id WHERE u.email=?', [strtolower($argv[1])]) ?? $stop('No company with this login.');
 $k = $argv[2] === 'all' ? array_keys(industries()) : array_values(array_unique(array_filter(array_map('trim', explode(',', $argv[2])))));
 if (!$k || array_diff($k, array_keys(industries()))) $stop('Unknown business type. Known: ' . implode(', ', array_keys(industries())));
-tx(function () use ($k) {
-    if (!in_array(org_set('industry', 'other'), $k, true)) { apply_industry($k[0], $GLOBALS['ORG']['lang']); $s = unjs($GLOBALS['ORG']['settings']); unset($s['companies']); upd('orgs', ['settings' => js($s)], 'id=?', [org_id()]); $GLOBALS['ORG']['settings'] = js($s); }
-    save_org_set(['kinds' => $k]);
-});
+set_kinds($k);
 echo "$ORG[name] may use: " . implode(', ', $k) . "\n";

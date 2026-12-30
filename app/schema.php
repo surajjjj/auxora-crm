@@ -75,6 +75,14 @@ function schema_steps(): array
         'CREATE UNIQUE INDEX done_calls_u ON done_calls (user_id, rid, name)', 'CREATE INDEX done_calls_t ON done_calls (at)',
         'CREATE INDEX leads_t ON leads (org_id, updated_at, id)', 'CREATE INDEX contacts_t ON contacts (org_id, updated_at, id)', 'CREATE INDEX companies_t ON companies (org_id, updated_at, id)',
         'CREATE INDEX deals_t ON deals (org_id, updated_at, id)', 'CREATE INDEX activities_t ON activities (org_id, updated_at, id)',
+    ], 3 => [ // rent: plans, payments, and what Auxora Control sets
+        "CREATE TABLE plans (id {id}, name VARCHAR(60) NOT NULL, about VARCHAR(120) DEFAULT '', month_p INT NOT NULL DEFAULT 0, year_p INT NOT NULL DEFAULT 0, active {bool}, trial INT NOT NULL DEFAULT 14, users INT NOT NULL DEFAULT 0, has {json})",
+        "CREATE TABLE payments (id {id}, org_id INT NOT NULL, plan_id INT NOT NULL, plan VARCHAR(60) NOT NULL, period VARCHAR(5) NOT NULL, amount BIGINT NOT NULL, method VARCHAR(40), status VARCHAR(10) NOT NULL, note VARCHAR(190), once_key VARCHAR(120) NULL, at {dt} NOT NULL, until_day VARCHAR(10))",
+        'CREATE UNIQUE INDEX payments_u ON payments (once_key)', 'CREATE INDEX payments_o ON payments (org_id, id)',
+        'CREATE TABLE central (id {id}, k VARCHAR(40) NOT NULL, v {text})', 'CREATE UNIQUE INDEX central_u ON central (k)',
+        'ALTER TABLE orgs ADD COLUMN plan_id INT NULL', "ALTER TABLE orgs ADD COLUMN kind VARCHAR(6) NOT NULL DEFAULT 'trial'", "ALTER TABLE orgs ADD COLUMN state VARCHAR(10) NOT NULL DEFAULT 'active'",
+        "UPDATE orgs SET kind='free' WHERE paid_until IS NOT NULL",
+        "INSERT INTO plans (name, about, month_p, year_p, active, trial, users, has) VALUES ('Team', 'For a sales team of up to 10 people', 149900, 0, 1, 14, 10, '[\"reports\",\"bulk\",\"forms\",\"app\"]')",
     ]];
 }
 

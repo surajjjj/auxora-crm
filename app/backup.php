@@ -51,6 +51,7 @@ function backup_restore(string $file, ?string $key = null): array
     $n = ['rows' => 0, 'files' => 0];
     $done = false;
     db()->beginTransaction();
+    q('DELETE FROM plans'); // the first plan of an empty database; the backup brings its own
     while (($l = fread($in, 4)) !== false && strlen($l) === 4) {
         $r = sodium_crypto_secretstream_xchacha20poly1305_pull($st, (string) stream_get_contents($in, unpack('N', $l)[1]));
         if ($r === false) throw new RuntimeException('The backup is damaged, or the key (storage/app.key) is another one.');
