@@ -26,5 +26,7 @@ if len(sys.argv) > 3:
     files['public/download/auxora-crm.apk'] = b
     files['public/download/app.json'] = json.dumps({'version': v[0] if v else '', 'size': len(b), 'sha256': hashlib.sha256(b).hexdigest()}).encode()
 with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
-    for n in sorted(files): z.writestr(n, files[n])
+    for n in sorted(files):
+        i = zipfile.ZipInfo(n, (2026, 1, 1, 0, 0, 0)); i.external_attr = 0o100644 << 16; i.compress_type = zipfile.ZIP_DEFLATED  # the web server must be able to read them
+        z.writestr(i, files[n])
 print(out, len(files), 'files', out.stat().st_size // 1024, 'KB')
