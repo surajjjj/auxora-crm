@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """python3 landing/pages.py <out folder>: the privacy page and the page about deleting an account, in the look of the landing page."""
 import sys
+PRIVACY_ON = False  # Suraj writes the policy; the text below is only a draft. Turn on with the approved text, and put the link back in landing/index.html
 from pathlib import Path
 CSS = """*{box-sizing:border-box;margin:0}body{font:400 18px/1.6 Anek,system-ui,sans-serif;color:#17202b;background:#fff}header{background:#f2b110;padding:14px max(5vw,16px) clamp(30px,5vw,60px)}header .t{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:48px}a{color:inherit}header a{font-weight:620;text-decoration:none;padding:12px 0}header a:hover{text-decoration:underline}h1{font-size:clamp(38px,6vw,72px);line-height:1;font-weight:720;letter-spacing:-.03em;margin-top:clamp(26px,5vw,60px);max-width:16ch}header p{margin-top:14px}main{max-width:760px;padding:34px 16px 70px;margin:0 auto}h2{font-size:27px;line-height:1.2;font-weight:680;margin:44px 0 10px}p,ul,ol{margin:0 0 14px}ul,ol{padding-inline-start:22px}li{margin-bottom:6px}main a{color:#17202b;text-decoration-color:#d99a00;text-decoration-thickness:2px;text-underline-offset:3px;overflow-wrap:anywhere}:focus-visible{outline:3px solid #17202b;outline-offset:3px}footer{background:#17202b;color:#c5ced8;padding:28px max(5vw,16px)}footer a{color:#fff;margin-inline-end:22px}"""
 HELP = '<a href="mailto:support@auxorasystems.com">support@auxorasystems.com</a>'
 def page(title, line, about, body):
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title} · Auxora CRM</title><meta name="description" content="{about}"><link rel="icon" href="/assets/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/site/fonts.css"><style>{CSS}</style></head>
-<body><header><div class="t"><a href="/">Auxora CRM</a><a href="/app">Sign in</a></div><h1>{title}</h1><p>{line}</p></header><main>{body}</main><footer><a href="/privacy">Privacy</a><a href="/delete-account">Delete an account</a><a href="https://auxorasystems.com">AUXORA Systems</a></footer></body></html>
+<body><header><div class="t"><a href="/">Auxora CRM</a><a href="/app">Sign in</a></div><h1>{title}</h1><p>{line}</p></header><main>{body}</main><footer>{'<a href="/privacy">Privacy</a>' if PRIVACY_ON else ""}<a href="/delete-account">Delete an account</a><a href="https://auxorasystems.com">AUXORA Systems</a></footer></body></html>
 """
 PRIVACY = f"""
 <p>This page is about Auxora CRM on crm.auxorasystems.com and the Auxora CRM app for Android. It is run by AUXORA Systems Pvt. Ltd., India ("we"). A copy of the CRM that a company bought and runs on its own server is run by that company, not by us.</p>
@@ -54,5 +55,5 @@ DELETE = f"""
 <h2>You cannot sign in</h2>
 <p>Use "Forgot password", or write to {HELP} from the email address of the owner's account.</p>"""
 out = Path(sys.argv[1])
-(out / 'privacy.html').write_text(page('Privacy', 'Last changed on 31 December 2026', 'What Auxora CRM stores, what it is used for, and how it is deleted.', PRIVACY), encoding='utf-8')
+if PRIVACY_ON: (out / 'privacy.html').write_text(page('Privacy', 'Last changed on 31 December 2026', 'What Auxora CRM stores, what it is used for, and how it is deleted.', PRIVACY), encoding='utf-8')
 (out / 'delete-account.html').write_text(page('Delete an account', 'What happens to your data, step by step', 'How to delete an Auxora CRM account and what happens to the data.', DELETE), encoding='utf-8')
