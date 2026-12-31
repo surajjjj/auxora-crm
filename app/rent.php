@@ -195,12 +195,64 @@ function c_account(array $in): array
         audit('plan', 'settings', 0, $p['name']);
         $o = $GLOBALS['ORG'] = row('SELECT * FROM orgs WHERE id=?', [$o['id']]);
     }
-    return ['own' => $own, 'kind' => $o['kind'], 'state' => $o['state'], 'last' => org_last_day($o), 'days' => org_days($o), 'open' => org_open(), 'plan_id' => (int) (my_plan()['id'] ?? 0), 'parts' => array_map(fn($x) => $x[0], plan_parts()),
+    return ['own' => $own, 'delete_on' => delete_day($o), 'delete_days' => $own ? 0 : DELETE_DAYS, 'kind' => $o['kind'], 'state' => $o['state'], 'last' => org_last_day($o), 'days' => org_days($o), 'open' => org_open(), 'plan_id' => (int) (my_plan()['id'] ?? 0), 'parts' => array_map(fn($x) => $x[0], plan_parts()),
         'users' => (int) val('SELECT COUNT(*) FROM users WHERE org_id=? AND active=1', [$o['id']]),
         'plans' => $own ? [] : array_map(fn($p) => plan_public($p) + ['until' => ['month' => paid_day($o, $p, 'month'), 'year' => paid_day($o, $p, 'year')]], rows('SELECT * FROM plans WHERE active=1 ORDER BY month_p, id')),
         'paid' => array_map(fn($x) => ['amount' => $x['amount'] / 100] + $x, rows('SELECT id, plan, period, amount, method, status, at, until_day FROM payments WHERE org_id=? ORDER BY id DESC LIMIT 60', [$o['id']])),
         'shop' => $own ? '' : pay_page(), 'help' => RENT_HELP];
 }
+
+/* ---------- deleting the account: asked by an owner, done after 30 days, can be taken back until then ---------- */
+
+const DELETE_DAYS = 30;
+
+function delete_day(array $o): string { return empty($o['delete_on']) ? '' : (new DateTimeImmutable($o['delete_on'], new DateTimeZone('UTC')))->setTimezone(org_zone($o))->format('Y-m-d'); }
+function owners_of(int $org): array
+{
+    return rows('SELECT u.* FROM users u JOIN roles r ON r.id=u.role_id AND r.org_id=u.org_id WHERE u.org_id=? AND u.active=1 AND r.is_owner=1 ORDER BY u.id', [$org]);
+}
+function c_account_delete(array $in): array
+{
+    owner_only();
+    if (cfg('demo')) fail(L('This is switched off in the demo.'), 403);
+    $o = $GLOBALS['ORG'];
+    if ((int) $o['id'] === 1) fail(L('This is the account of Auxora itself. It cannot be deleted.'), 403);
+    throttle('pass:' . $GLOBALS['ME']['id'], 8, 900);
+    if (!password_verify((string) ($in['password'] ?? ''), $GLOBALS['ME']['pass'])) fail(L('Your present password is not right.'), 422, [], ['field' => 'password']);
+    if (q('UPDATE orgs SET delete_on=? WHERE id=? AND delete_on IS NULL', [now(DELETE_DAYS * 86400), $o['id']])->rowCount()) {
+        $o = $GLOBALS['ORG'] = row('SELECT * FROM orgs WHERE id=?', [$o['id']]);
+        audit('delete_asked', 'settings', 0, $o['name']);
+        $who = $GLOBALS['ME']['name'];
+        foreach (owners_of((int) $o['id']) as $u) mail_after($o, $u['email'], fn() => [t('Your Auxora CRM account will be deleted'), [t('Hello {name}', ['name' => $u['name']]), t('{who} asked to delete the account of {org}. On {date} all its records, files and logins are deleted for good.', ['who' => $who, 'org' => $o['name'], 'date' => (new DateTimeImmutable(delete_day($o)))->format('d M Y')]), t('Changed your mind? Sign in before that day and press "Keep my account".')], [t('Open Auxora CRM'), base_url() . '/app#/settings/plan']]);
+    }
+    return ['delete_on' => delete_day($o)];
+}
+function c_account_keep(): array
+{
+    owner_only();
+    if (q('UPDATE orgs SET delete_on=NULL WHERE id=? AND delete_on IS NOT NULL', [org_id()])->rowCount()) audit('delete_stopped', 'settings', 0, $GLOBALS['ORG']['name']);
+    return ['delete_on' => ''];
+}
+/** Deletes one company for good. Only when its day has come; company 1 never. Payment lines stay for the books, without a link to the account. */
+function org_erase(int $id): bool
+{
+    if ($id <= 1) return false;
+    $done = tx(function () use ($id) {
+        $o = row('SELECT * FROM orgs WHERE id=? AND delete_on IS NOT NULL AND delete_on<=?' . (is_mysql() ? ' FOR UPDATE' : ''), [$id, now()]);
+        if (!$o) return false;
+        foreach (rows('SELECT id, note FROM payments WHERE org_id=?', [$id]) as $p) upd('payments', ['org_id' => 0, 'note' => mb_substr($o['name'] . ($p['note'] ? ' · ' . $p['note'] : ''), 0, 190)], 'id=?', [$p['id']]);
+        foreach (['sessions', 'codes', 'done_calls'] as $t) q("DELETE FROM $t WHERE user_id IN (SELECT id FROM users WHERE org_id=?)", [$id]);
+        foreach (array_diff(tables(), ['orgs', 'plans', 'central', 'payments', 'done_calls']) as $t) q("DELETE FROM $t WHERE org_id=?", [$id]);
+        q('DELETE FROM orgs WHERE id=?', [$id]);
+        return true;
+    });
+    if ($done && is_dir($d = STORE . "/files/$id")) {
+        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($d, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::CHILD_FIRST) as $f) $f->isDir() && !$f->isLink() ? rmdir($f->getPathname()) : unlink($f->getPathname());
+        rmdir($d);
+    }
+    return $done;
+}
+
 function plan_paid(array $o, array $p, string $per, int $amount, string $how, string $note, string $once): void
 {
     if ($once !== '' && val('SELECT id FROM payments WHERE once_key=?', [$once])) return;
@@ -210,7 +262,7 @@ function plan_paid(array $o, array $p, string $per, int $amount, string $how, st
         $day = paid_day($o, $p, $per);
         ins('payments', ['org_id' => $o['id'], 'plan_id' => $p['id'], 'plan' => $p['name'], 'period' => $per, 'amount' => $amount, 'method' => $how, 'status' => 'paid', 'note' => $note, 'once_key' => $once ?: null, 'at' => now(), 'until_day' => $day]);
         org_until($o, 'paid', $day);
-        upd('orgs', ['plan_id' => $p['id'], 'state' => 'active'], 'id=?', [$o['id']]);
+        upd('orgs', ['plan_id' => $p['id'], 'state' => 'active', 'delete_on' => null], 'id=?', [$o['id']]); // who pays wants to stay
         $u = owner_of((int) $o['id']);
         if ($u) mail_after($o, $u['email'], fn() => [t('Your {plan} plan is active', ['plan' => $p['name']]), [t('Hello {name}', ['name' => $u['name']]), t('We received {amount} for {org}. The plan is active until {date}.', ['amount' => '₹' . number_format($amount / 100, $amount % 100 ? 2 : 0), 'org' => $o['name'], 'date' => (new DateTimeImmutable($day))->format('d M Y')])], [t('Open Auxora CRM'), base_url() . '/app']]);
     });

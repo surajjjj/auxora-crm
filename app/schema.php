@@ -83,6 +83,8 @@ function schema_steps(): array
         'ALTER TABLE orgs ADD COLUMN plan_id INT NULL', "ALTER TABLE orgs ADD COLUMN kind VARCHAR(6) NOT NULL DEFAULT 'trial'", "ALTER TABLE orgs ADD COLUMN state VARCHAR(10) NOT NULL DEFAULT 'active'",
         "UPDATE orgs SET kind='free' WHERE paid_until IS NOT NULL",
         "INSERT INTO plans (name, about, month_p, year_p, active, trial, users, has) VALUES ('Team', 'For a sales team of up to 10 people', 149900, 0, 1, 14, 10, '[\"reports\",\"bulk\",\"forms\",\"app\"]')",
+    ], 4 => [ // the owner asked to delete the whole account; cron.php does it on this day
+        'ALTER TABLE orgs ADD COLUMN delete_on {dt} NULL',
     ]];
 }
 

@@ -34,7 +34,7 @@ function control_customer(array $o): array
     $s = unjs($o['settings']);
     return ['id' => (string) $o['id'], 'name' => $o['name'], 'owner' => $u['name'] ?? '', 'email' => $u['email'] ?? $o['email'], 'phone' => (string) $o['phone'], 'plan_id' => (string) ($o['plan_id'] ?: ''), 'kind' => $o['kind'], 'status' => $o['state'],
         'ends_at' => org_last_day($o), 'created_at' => $o['created_at'], 'seen_at' => (string) val('SELECT MAX(last_seen) FROM users WHERE org_id=?', [$o['id']]),
-        'usage' => ['Business type' => industries()[$s['industry'] ?? 'other']['name'] ?? '', 'Logins' => (int) val('SELECT COUNT(*) FROM users WHERE org_id=? AND active=1', [$o['id']]), 'Leads' => $n('leads'), 'Contacts' => $n('contacts'), 'Deals' => $n('deals')]]
+        'usage' => ['Business type' => industries()[$s['industry'] ?? 'other']['name'] ?? '', 'Logins' => (int) val('SELECT COUNT(*) FROM users WHERE org_id=? AND active=1', [$o['id']]), 'Leads' => $n('leads'), 'Contacts' => $n('contacts'), 'Deals' => $n('deals')] + (delete_day($o) ? ['Asked to be deleted on' => delete_day($o)] : [])]
         + ((int) $o['id'] === 1 ? ['monthly' => 0] : []);
 }
 function control_actions(): array

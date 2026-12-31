@@ -5,6 +5,7 @@ Honest state of every part of the spec. **Done** = built, connected and tested w
 | Spec part | State | What works / what is missing |
 |---|---|---|
 | Base: tenants, login, sessions | Done | Sign-up, 14-day trial, email-code 2-step, forgot password, sessions, throttling |
+| Account deletion, privacy page | Done | Owner deletes the account with the password, 30 days to take it back, then cron erases it. Privacy text not yet read by a lawyer |
 | Roles and rights | Done | Rights per module and action, own/team/all records, own rights per person. Missing: field-level rights, territories |
 | Ready setups for 20 trades | Done | Own words, stages, fields and next steps, chosen at sign-up. A company then sees only its own trade; more are opened on the server with `bin/kind.php`. Or by Auxora in Settings, Clients. Trade labels are English only |
 | 3A Dashboard | Part | One home page with parts that can be switched and ordered. Missing: several dashboards |

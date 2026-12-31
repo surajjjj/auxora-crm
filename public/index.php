@@ -8,7 +8,7 @@ if (DEMO_KIND) $path = substr($path, strlen('/demo/' . DEMO_KIND));
 
 const OPEN_API = ['me', 'words', 'login', 'login_code', 'demo_login', 'logout', 'forgot', 'reset', 'signup', 'signup_code', 'welcome', 'prices', 'form_submit'];
 // Still allowed when the trial or plan is over: reading, printing, downloading and the person's own login.
-const READ_API = ['me', 'words', 'logout', 'changes', 'list', 'get', 'timeline', 'search', 'pick', 'board', 'calendar', 'dashboard', 'reports', 'log', 'people', 'settings', 'notices', 'sessions', 'session_end', 'prefs', 'profile', 'password', 'two_step', 'view_save', 'view_delete', 'account', 'clients', 'client_kinds', 'licence', 'save_licence', 'delete_licence'];
+const READ_API = ['me', 'words', 'logout', 'changes', 'list', 'get', 'timeline', 'search', 'pick', 'board', 'calendar', 'dashboard', 'reports', 'log', 'people', 'settings', 'notices', 'sessions', 'session_end', 'prefs', 'profile', 'password', 'two_step', 'view_save', 'view_delete', 'account', 'account_delete', 'account_keep', 'clients', 'client_kinds', 'licence', 'save_licence', 'delete_licence'];
 
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: same-origin');
@@ -68,12 +68,14 @@ if (str_starts_with($path, '/api/') || str_starts_with($path, '/assets/')) { htt
 
 // Landing page and browser demo: only on Auxora's own address. A bought copy opens the program at once.
 if ($path === '/demo' && is_dir(__DIR__ . '/demo')) { header('Location: /demo/'); exit; }
-$plain = $path === '/demo/' ? 'demo' : ($path === '/' && cfg('landing') && !isset($_COOKIE['crm']) ? 'site' : '');
-if ($plain && is_file(__DIR__ . "/$plain/index.html")) {
+$page = ['/privacy' => 'privacy.html', '/delete-account' => 'delete-account.html'][$path] ?? 'index.html';
+// The stores ask for the privacy and the delete page without a login.
+$plain = $path === '/demo/' ? 'demo' : (cfg('landing') && ($page !== 'index.html' || $path === '/' && !isset($_COOKIE['crm'])) ? 'site' : '');
+if ($plain && is_file(__DIR__ . "/$plain/$page")) {
     header("Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'");
     header('Content-Type: text/html; charset=utf-8');
     header('Cache-Control: no-cache');
-    readfile(__DIR__ . "/$plain/index.html");
+    readfile(__DIR__ . "/$plain/$page");
     exit;
 }
 

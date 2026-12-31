@@ -11,7 +11,7 @@ q('DELETE FROM done_calls WHERE at<?', [now(-30 * 86400)]);
 if (!cfg('demo') && !glob(STORE . '/backup/crm-' . gmdate('Ymd') . '-*.bak')) echo 'backup ', basename(backup_run((int) cfg('backup_keep', 14))), "\n";
 
 // Reminder mails 7, 3 and 1 days before the end and on the last day. They go from Auxora's own mail account.
-if (!cfg('demo') && !own_copy() && ($mail = server_mail())) foreach (rows("SELECT * FROM orgs WHERE id>1 AND kind<>'free' AND state='active'") as $o) {
+if (!cfg('demo') && !own_copy() && ($mail = server_mail())) foreach (rows("SELECT * FROM orgs WHERE id>1 AND kind<>'free' AND state='active' AND delete_on IS NULL") as $o) {
     $ORG = $o;
     $z = tz();
     $end = (new DateTimeImmutable(plan_ends(), new DateTimeZone('UTC')))->setTimezone($z);
@@ -25,6 +25,26 @@ if (!cfg('demo') && !own_copy() && ($mail = server_mail())) foreach (rows("SELEC
         ins('mails', ['org_id' => $o['id'], 'kind' => 'plan', 'ref' => $ref, 'at' => now()]);
     } catch (Throwable $e) { error_log('plan mail: ' . $e->getMessage()); }
 }
+
+// Accounts an owner asked to delete: a mail 3 days before, then everything goes after 30 days. The daily backup above ran first; old backups end after backup_keep days.
+if (!cfg('demo') && !own_copy()) foreach (rows('SELECT * FROM orgs WHERE id>1 AND delete_on IS NOT NULL') as $o) {
+    $ORG = $o;
+    $LANG = $o['lang'];
+    $left = strtotime($o['delete_on'] . ' UTC') - time();
+    $to = array_column(owners_of((int) $o['id']), 'email');
+    $date = (new DateTimeImmutable(delete_day($o)))->format('d M Y');
+    if ($left <= 0) {
+        if (!org_erase((int) $o['id'])) continue;
+        echo "deleted account {$o['id']}\n";
+        $say = [t('Your Auxora CRM account is deleted'), [t('All records, files and logins of {org} are deleted. Copies in our backups are gone after {n} days.', ['org' => $o['name'], 'n' => (int) cfg('backup_keep', 14)])]];
+    } elseif ($left <= 3 * 86400 && !val("SELECT id FROM mails WHERE org_id=? AND kind='delete' AND ref=?", [$o['id'], $o['delete_on']])) {
+        $say = [t('Your Auxora CRM account is deleted on {date}', ['date' => $date]), [t('After that day nobody can bring the records of {org} back. To stop it, sign in and press "Keep my account".', ['org' => $o['name']])], [t('Open Auxora CRM'), base_url() . '/app#/settings/plan']];
+        ins('mails', ['org_id' => $o['id'], 'kind' => 'delete', 'ref' => $o['delete_on'], 'at' => now()]);
+    } else continue;
+    $ORG = null;
+    if ($mail = server_mail()) foreach ($to as $e) try { send_mail($e, $say[0], letter(...$say), $mail); } catch (Throwable $x) { error_log('delete mail: ' . $x->getMessage()); }
+}
+$ORG = null;
 
 // Auxora's own address: the public demo databases are made at the first run and again every night (20:00 UTC, 1:30 in India).
 if (cfg('landing') && is_file(ROOT . '/bin/demo.php')) foreach (array_keys(industries()) as $k) {

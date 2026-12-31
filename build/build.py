@@ -28,6 +28,7 @@ for d in ('app', 'ui', 'public'):
                     elif c == ',' and deep == 1: break
                     j += 1
                 for x in re.finditer(r"(?:[?:]|\|\|)\s*" + S, s[m.end():j]): found[(x[1] if x[1] is not None else x[2]).replace("\\'", "'")] = 1
+found.update({m[1]: 1 for m in re.finditer(r"(?<![\w$])t\('((?:[^'\\\n]|\\.)*)'", open('cron.php', encoding='utf-8').read())})
 found = {k: k for k in sorted(found) if k.strip() and re.search('[A-Za-z]', k)}
 json.dump(found, open('lang/en.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
 bad = 0
