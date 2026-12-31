@@ -26,8 +26,8 @@ PRIVACY = f"""
 <h2>Cookies</h2>
 <p>One cookie keeps you signed in. There are no advertising or tracking cookies.</p>
 <h2>The Android app</h2>
-<p>The app talks only to the CRM server you sign in to. A copy of recent records is kept in the app's private storage, so that it also works without a network. The app asks before it uses these, and works without them:</p>
-<ul><li><b>Camera and microphone:</b> only when you take a photo or record a voice note for a record.</li><li><b>Files:</b> only the file you choose.</li><li><b>Notifications:</b> for reminders of your calls, meetings and tasks.</li><li><b>Fingerprint or face:</b> checked by your phone. The app only learns yes or no.</li></ul>
+<p>The app talks only to the CRM server you sign in to. A copy of the records you may see is kept in the app's private storage, so that it also works without a network. The app asks before it uses these, and works without them:</p>
+<ul><li><b>Microphone:</b> only when you record a voice note for a record.</li><li><b>Photos:</b> taken in your phone's own camera app. Our app gets only the photo you take for a record.</li><li><b>Files:</b> only the file you choose.</li><li><b>Notifications:</b> for reminders of your calls, meetings and tasks.</li><li><b>Fingerprint or face:</b> checked by your phone. The app only learns yes or no.</li></ul>
 <h2>Who else gets data</h2>
 <ul><li>The companies that host our server and carry our mail, only as far as this is needed.</li><li>If a company sets its own mail account in the CRM, its mails go through that account.</li><li>When you pay online, the payment company handles your payment details.</li><li>Authorities, when the law makes us.</li></ul>
 <h2>How we protect it</h2>
@@ -45,6 +45,7 @@ DELETE = f"""
 <p>This is for Auxora CRM by AUXORA Systems, on the web and in the Android app.</p>
 <h2>Delete a company account</h2>
 <ol><li><a href="/app#/settings/plan">Sign in</a> as an owner.</li><li>Open Settings, then "Plan and data".</li><li>Press "Delete the account" and confirm with your password.</li></ol>
+<p>In the Android app (version 1.0.1 or newer): More, then Settings, then "Delete the account".</p>
 <p>We send a mail to every owner. For 30 days nothing is lost: sign in and press "Keep my account" to stop it. After 30 days it cannot be undone.</p>
 <h2>What is deleted</h2>
 <p>All leads, contacts, companies, deals, activities, notes, uploaded files, settings, logs and every login of the company.</p>
